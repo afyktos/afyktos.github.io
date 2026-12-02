@@ -1200,3 +1200,15 @@
 .services li{display:flex;justify-content:center}
 .player-fallback{min-height:44px!important}
 @media (max-width:760px){.services li{justify-content:flex-start}}
+
+/* MYREX RELEASE / RESPONSIVE COVER */
+.myrex-art-column{width:100%;max-width:620px;min-width:0}
+.myrex-cover-link{position:relative;display:block;width:100%;overflow:hidden;border:1px solid var(--line);background:#050505}
+.myrex-cover{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.myrex-cover-cta{position:absolute;right:14px;bottom:14px;padding:12px 14px;background:#050505;color:var(--text);border:1px solid rgba(255,255,255,.55);font:10px var(--small-font);letter-spacing:.08em}
+.myrex-album-kicker{margin:8px 0 0;color:var(--muted-text);font:10px var(--small-font);letter-spacing:.1em}
+.myrex-album-title{margin:8px 0 14px;font:clamp(20px,2.4vw,32px) var(--title-font);letter-spacing:.04em}
+.myrex-description{max-width:620px;color:#c5c5c1;font-size:15px;line-height:1.75}
+.myrex-credits{margin-block:20px}
+@media(max-width:760px){.myrex-description{font-size:14px}.myrex-cover-cta{right:10px;bottom:10px;padding:10px 12px;font-size:9px}}
+
