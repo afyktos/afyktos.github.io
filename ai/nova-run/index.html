@@ -22,7 +22,7 @@
 </div></div></section>
 <section class="motion" id="motion"><div class="motion-copy"><p class="eyebrow">360 / INTERACTIVE STUDY</p><h2>EVERY ANGLE<br>MATTERS.</h2><p>Take control of the silhouette. Drag left or right to inspect the Nova Run from every angle.</p><div class="drag-note"><span>↔</span> DRAG / SWIPE TO ROTATE</div></div><div class="spin-viewer" id="spinViewer" aria-label="Interactive 360 degree Nova Run viewer"><img id="spinFrame" src="assets/spin/frame_01.webp" draggable="false" alt="Nova Run interactive 360 view"><div class="spin-badge"><strong>360°</strong><small>VIEW</small></div><div class="spin-ui"><span>0°</span><div class="spin-line"><i id="spinProgress"></i></div><span>360°</span></div></div></section>
 <section class="spec"><div><span>01</span><h3>SCULPTED CUSHION</h3><p>Oversized heel volume creates a planted, aerodynamic profile.</p></div><div><span>02</span><h3>FLOW UPPER</h3><p>Layered technical surfaces follow one continuous directional line.</p></div><div><span>03</span><h3>FORWARD GEOMETRY</h3><p>Sharp transitions and a lifted toe communicate movement at rest.</p></div></section>
-<section class="final"><div class="final-media"><video autoplay muted loop playsinline preload="metadata" poster="assets/final-motion-poster.webp" aria-label="Nova Run motion study"><source src="assets/final-motion.mp4" type="video/mp4"></video></div><div><p class="eyebrow">NOVA RUN / 2026</p><h2>FUTURE<br>IN MOTION.</h2><a href="../">← BACK TO PROJECTS</a></div></section>
+<section class="final"><div class="final-media"><video muted loop playsinline preload="metadata" poster="assets/final-motion-poster.webp" aria-label="Nova Run motion study"><source src="assets/final-motion.mp4" type="video/mp4"></video></div><div><p class="eyebrow">NOVA RUN / 2026</p><h2>FUTURE<br>IN MOTION.</h2><a href="../">← BACK TO PROJECTS</a></div></section>
 </main><footer class="site-footer"><a href="mailto:afyktos@gmail.com">AFYKTOS@GMAIL.COM ↗</a><span>AI-ASSISTED CREATIVE WORK / 2026</span><span>© AFYKTOS. ALL RIGHTS RESERVED.</span></footer>
 <script>
 document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{
@@ -80,4 +80,4 @@ viewer.addEventListener('pointerup',release);
 viewer.addEventListener('pointercancel',release);
 viewer.addEventListener('dragstart',e=>e.preventDefault());
 preloadAround(0,12);render();
-</script></body></html>
+</script><script>const motion=document.querySelector('.final-media video');const reduced=matchMedia('(prefers-reduced-motion: reduce)');let visible=false;const syncMotion=()=>{if(reduced.matches||!visible)motion.pause();else motion.play().catch(()=>{});};new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncMotion();},{threshold:.15}).observe(motion);if(reduced.addEventListener)reduced.addEventListener('change',syncMotion);else reduced.addListener(syncMotion);</script></body></html>
