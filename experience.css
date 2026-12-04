@@ -7,7 +7,6 @@
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 24px; }
-body { overflow-x: clip; }
 body { overflow-x: hidden; overflow-x: clip; }
 img, video, iframe { max-width: 100%; }
 a, button { -webkit-tap-highlight-color: transparent; }
@@ -123,4 +122,47 @@ body.ai-index .project-grid { min-height: 65svh !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Keep supporting text readable on touch screens while preserving the layouts. */
+@media (max-width: 760px) {
+  .landing-heading,
+  .choice-sub,
+  .choice-index,
+  .landing-stream__label,
+  .landing-stream a,
+  .landing-beatstars__copy strong,
+  .landing-beatstars__copy small,
+  .landing-actions a,
+  .site-footer { font-size: 10px !important; }
+
+  .ai-index .identity strong,
+  .ai-index .identity span,
+  .ai-index .card-top,
+  .ai-index .card-bottom p,
+  .ai-index .card-meta,
+  .ai-index .landing-foot { font-size: 10px !important; }
+
+  .physical-meta small,
+  .physical-meta em,
+  .contact-index,
+  .contact-cta > p,
+  .collab-label,
+  .player-fallback { font-size: 10px !important; }
+  .player-fallback { min-height: 44px; }
+
+  .edition,
+  .eyebrow,
+  .meta,
+  .drag-note,
+  .spin-badge small,
+  .spin-ui { font-size: 10px !important; }
+
+  .nav > span,
+  .hero-index,
+  .statement-top,
+  .statement-foot,
+  .editorial figcaption,
+  .duo figcaption,
+  .site-footer { font-size: 10px !important; }
 }
