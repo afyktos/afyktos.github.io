@@ -166,3 +166,13 @@ body.ai-index .project-grid { min-height: 65svh !important; }
   .duo figcaption,
   .site-footer { font-size: 10px !important; }
 }
+
+/* Make the Myrex/DIGI SCALE section labels stay compact on phones. */
+.release-section .section-heading h2.pc-h2 {
+  margin: 0 !important;
+  font: 400 11px/1.5 'DM Mono', monospace !important;
+  letter-spacing: .14em !important;
+  color: var(--muted-text) !important;
+  text-transform: uppercase !important;
+  -webkit-text-stroke: 0 !important;
+}
