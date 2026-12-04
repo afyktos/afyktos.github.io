@@ -39,36 +39,3 @@
 @media(max-width:760px) and (max-height:620px) and (orientation:portrait){.landing-shell{padding-block:6px;gap:2px}.landing-logo{height:58px;margin-bottom:2px}.main-logo{width:170px;height:170px}.landing-heading{margin-bottom:8px}.choice{min-height:82px}.landing-stream{margin-top:8px;gap:5px}.landing-stream a{min-height:36px}.landing-beatstars{min-height:54px;margin-top:8px;padding-block:8px}}
 
 @media(max-width:760px){.landing-stream__platforms{grid-template-columns:repeat(6,minmax(0,1fr))}.landing-stream a:nth-child(3){border-left:1px solid var(--line);border-top:0}}
-
-/* Latest release feature on the main landing page. */
-.landing-featured {
-  display: grid;
-  grid-template-columns: clamp(72px, 8vw, 96px) minmax(0,1fr) auto;
-  align-items: center;
-  gap: clamp(12px,2vw,22px);
-  width: 100%;
-  margin-top: 16px;
-  padding: clamp(10px,1.5vw,16px);
-  border: 1px solid var(--line);
-  background: linear-gradient(110deg, #12120f, #080808 72%);
-  transition: border-color .2s ease, background .2s ease;
-}
-.landing-featured:hover { border-color: #a8ad92; background: #11120e; }
-.landing-featured:focus-visible { outline: 2px solid #c4c9ae; outline-offset: 3px; }
-.landing-featured__cover { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#050505; }
-.landing-featured__copy { display:flex; flex-direction:column; min-width:0; gap:4px; }
-.landing-featured__copy small,
-.landing-featured__copy>span { font:400 9px/1.5 var(--mono); letter-spacing:.1em; color:var(--muted); }
-.landing-featured__copy strong { font:400 clamp(28px,4vw,48px)/.95 'Anton',sans-serif; letter-spacing:.025em; }
-.landing-featured__action { display:flex; align-items:center; gap:12px; color:#c4c9ae; font:400 9px/1.5 var(--mono); letter-spacing:.08em; }
-.landing-featured__action b { font:400 20px/1 var(--mono); }
-@media(max-width:520px) {
-  .landing-featured { grid-template-columns:68px minmax(0,1fr) 22px; gap:12px; margin-top:12px; padding:10px; }
-  .landing-featured__copy small,
-  .landing-featured__copy>span,
-  .landing-featured__action { font-size:9px; }
-  .landing-featured__copy strong { font-size:34px; }
-  .landing-featured__action { justify-content:center; }
-  .landing-featured__action b { font-size:20px; }
-  .landing-featured__action { font-size:0; }
-}
