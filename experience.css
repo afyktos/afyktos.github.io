@@ -177,3 +177,25 @@ body.ai-index .project-grid { min-height: 65svh !important; }
   text-transform: uppercase !important;
   -webkit-text-stroke: 0 !important;
 }
+
+/* Final mobile legibility pass for page metadata, captions, and controls. */
+@media (max-width: 760px) {
+  .micro,
+  .film-tag,
+  .credits span,
+  .release-links a,
+  .physical-all,
+  .flip-hint,
+  .pc-links a,
+  .physical-head > span:last-child,
+  .quick-stream-label,
+  .quick-stream a,
+  .contact-kicker,
+  .more-info summary,
+  .omni-caption,
+  .asset-card-kicker,
+  .asset-preview-label,
+  .asset-buy,
+  .return-home-domain,
+  .release-titleline .year { font-size: 10px !important; }
+}
