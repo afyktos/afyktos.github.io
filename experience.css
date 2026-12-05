@@ -107,6 +107,7 @@ body.ai-index .project-grid { min-height: 65svh !important; }
   .landing-stream a:nth-child(n) { grid-column: auto !important; border-top: 0 !important; border-left: 1px solid var(--studio-border) !important; }
   .landing-stream a:nth-child(odd) { border-left: 0 !important; }
   .landing-stream a:nth-child(n+3) { border-top: 1px solid var(--studio-border) !important; }
+  .landing-stream__platforms > a:last-child { grid-column: 1 / -1 !important; border-left: 0 !important; border-top: 1px solid var(--studio-border) !important; }
   .landing-stream a { min-height: 48px !important; }
   .landing-beatstars { min-height: 68px !important; padding-inline: 10px !important; }
   .landing-beatstars__copy strong { font-size: 9px !important; }
