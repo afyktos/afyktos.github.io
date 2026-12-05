@@ -199,3 +199,16 @@ body.ai-index .project-grid { min-height: 65svh !important; }
   .return-home-domain,
   .release-titleline .year { font-size: 10px !important; }
 }
+
+/* Art gallery: restore the display type and balance the final desktop row. */
+.cover-grid .project-caption h3 {
+  font-family: 'Anton', sans-serif !important;
+  font-size: clamp(18px, 1.65vw, 22px) !important;
+  font-weight: 400 !important;
+  line-height: 1.1 !important;
+  letter-spacing: .015em !important;
+  text-transform: none !important;
+}
+@media (min-width: 761px) {
+  .cover-grid > .project:last-child:nth-child(3n + 1) { grid-column: 2; }
+}
