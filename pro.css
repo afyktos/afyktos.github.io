@@ -544,3 +544,8 @@ html.pro-scrolled .site-header{background:#080807!important;-webkit-backdrop-fil
 .pp-head h1.is-long{font-size:clamp(40px,5.2vw,88px)}
 @media (max-width:767px){.stage .st-play{opacity:1;height:54px}}
 .pro-dock__label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Project pages: listen / buy links */
+.pp-listen{display:flex;flex-direction:column;gap:10px}
+.pp-listen-label{font:400 11px/1.4 'DM Mono',monospace;letter-spacing:.16em;color:var(--pro-accent)}
+.pp-links{margin-top:0!important}
+.pp-links a{font:400 11px/1.4 'DM Mono',monospace!important;letter-spacing:.12em;text-transform:uppercase;color:var(--pro-paper)}
