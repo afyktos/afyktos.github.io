@@ -1019,3 +1019,4 @@ html.intro.pro-js .landing-center>*:nth-child(5){animation-delay:1.79s}
 @keyframes vt-in{from{clip-path:inset(100% 0 0 0);transform:translateY(8%)}to{clip-path:inset(0 0 0 0);transform:none}}
 html::view-transition{background:#c9322d}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+.stage-screen{cursor:pointer}

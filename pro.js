@@ -583,6 +583,8 @@
       const sync = (p, item) => { st.classList.toggle('is-live', p >= 0); if (p >= 0) { sel = p; show(p); } };
       tracks.forEach((t, i) => t.addEventListener('click', () => { sel = i; show(i); open(items, i, sync); }));
       st.querySelector('.st-play').addEventListener('click', () => open(items, sel, sync));
+      /* the whole cover plays, not only the button */
+      st.querySelector('.stage-screen').addEventListener('click', e => { if (!e.target.closest('.st-play')) open(items, sel, sync); });
     });
   }
 
