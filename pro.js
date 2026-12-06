@@ -9,7 +9,8 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const page = document.querySelector('.landing-shell') ? 'home'
     : document.querySelector('#collaborations') ? 'music'
-    : document.querySelector('#covers') ? 'art' : 'other';
+    : document.querySelector('#covers') ? 'art'
+    : document.querySelector('.project-page') ? 'project' : 'other';
 
   /* ---------- Header state + progress bar ---------- */
   if (page !== 'home') {
@@ -45,7 +46,7 @@
   const revealSel = [
     '.section-heading', '.pro-heading', '.release-titleline', '.myrex-description', '.credits', '.release-links',
     '.player', '.physical-showcase', '.physical-head', '.pc-card', '.project', '.print-layout', '.omni-grid figure',
-    '.contact h2', '.contact .email-link', '.flip-card', '.myrex-cover-link'
+    '.contact h2', '.contact .email-link', '.flip-card', '.myrex-cover-link', '.pp-shot', '.pp-pager a', '.inquiry'
   ].join(',');
   if (!reduce && 'IntersectionObserver' in window && page !== 'home') {
     const items = [...document.querySelectorAll(revealSel)].filter(el => !el.closest('.hero'));
@@ -133,6 +134,34 @@
     const inks = ['#bcc4a5', '#c9322d', '#7d8cff', '#d4ad55', null];
     const heading = document.querySelector('.landing-heading');
     let n = -1;
+    /* A short 808-style hit, tuned differently for each colour */
+    let ac;
+    const hit = step => {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === 'suspended') ac.resume();
+        const t = ac.currentTime;
+        const notes = [55, 49, 61.7, 65.4, 41.2];
+        const f = notes[step % notes.length];
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f * 3.2, t);
+        o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.55, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+        const sh = ac.createWaveShaper(), curve = new Float32Array(256);
+        for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(2.2 * x); }
+        sh.curve = curve;
+        o.connect(sh).connect(g).connect(ac.destination);
+        o.start(t); o.stop(t + 0.75);
+        const len = Math.floor(ac.sampleRate * 0.03), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const n = ac.createBufferSource(), ng = ac.createGain(), hp = ac.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = 2500; ng.gain.value = 0.12;
+        n.buffer = buf; n.connect(hp).connect(ng).connect(ac.destination); n.start(t);
+      } catch (_) { /* audio not available */ }
+    };
     const change = () => {
       n = (n + 1) % inks.length;
       const c = inks[n];
@@ -141,6 +170,7 @@
       if (heading) heading.style.setProperty('color', c || '', c ? 'important' : '');
       root.style.setProperty('--pro-accent', c || '#bcc4a5');
       logo.classList.remove('is-pulse'); void logo.offsetWidth; logo.classList.add('is-pulse');
+      hit(n);
     };
     logo.addEventListener('click', change);
     logo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); change(); } });
@@ -164,7 +194,7 @@
     const label = el => el.closest('.pc-video') ? 'PLAY'
       : el.closest('.flip-card') ? 'FLIP'
       : el.closest('.myrex-cover-link') ? 'PLAY'
-      : el.closest('.project') ? 'VIEW' : '';
+      : el.closest('.project') ? 'OPEN' : '';
     addEventListener('pointermove', e => {
       cur.style.setProperty('--x', e.clientX + 'px');
       cur.style.setProperty('--y', e.clientY + 'px');
@@ -175,7 +205,7 @@
     document.addEventListener('pointerleave', () => cur.classList.remove('is-on'));
 
     /* Tilt on release covers */
-    document.querySelectorAll('.myrex-cover-link, .flip-card').forEach(c => {
+    document.querySelectorAll('.myrex-cover-link, .flip-card, .pp-cover').forEach(c => {
       c.addEventListener('pointermove', e => {
         const r = c.getBoundingClientRect();
         c.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * 7).toFixed(2) + 'deg');
@@ -205,6 +235,74 @@
         frame.focus({ preventScroll: true });
       });
     }
+  }
+
+
+  /* ---------- Inquiry form: builds a ready-to-send email ---------- */
+  document.querySelectorAll('form.inquiry').forEach(form => {
+    const note = form.querySelector('.inquiry-note');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const get = k => (f.get(k) || '').toString().trim();
+      const missing = ['name', 'email', 'message'].filter(k => !get(k));
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get('email'));
+      form.querySelectorAll('.field').forEach(l => l.classList.remove('is-error'));
+      if (missing.length || !emailOk) {
+        missing.concat(emailOk ? [] : ['email']).forEach(k => form.querySelector(`[name="${k}"]`)?.closest('.field')?.classList.add('is-error'));
+        if (note) note.textContent = !emailOk && !missing.includes('email') ? 'Please check your email address.' : 'Please fill in your name, email and project.';
+        form.querySelector('.is-error input, .is-error textarea')?.focus();
+        return;
+      }
+      const type = get('type') || 'Project';
+      const subject = `${type} inquiry — ${get('name')}`;
+      const body = [
+        `Type: ${type}`,
+        `Name: ${get('name')}`,
+        `Email: ${get('email')}`,
+        get('budget') && `Budget: ${get('budget')}`,
+        get('deadline') && `Deadline: ${get('deadline')}`,
+        '',
+        get('message'),
+        '',
+        `— sent from ${location.hostname}${location.pathname}`
+      ].filter(x => x !== '' && x !== undefined && x !== false).join('\n').replace(/\n(?=[^\n]*$)/, '\n\n');
+      location.href = `mailto:afyktos@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      if (note) note.innerHTML = 'Your email app should open now. If it doesn’t, write to <a href="mailto:afyktos@gmail.com">afyktos@gmail.com</a>.';
+    });
+    form.addEventListener('input', e => e.target.closest('.field')?.classList.remove('is-error'));
+  });
+
+
+  /* ---------- Art covers open their own project page ---------- */
+  if (page === 'art') {
+    const go = card => {
+      const first = (card.dataset.gallery || '').split('|')[0];
+      const slug = first.split('/')[1];
+      if (slug) location.href = slug + '/';
+    };
+    document.querySelectorAll('.cover-grid .project').forEach(card => {
+      card.setAttribute('role', 'link');
+      card.setAttribute('aria-label', 'Open project: ' + (card.dataset.title || ''));
+      const lbl = card.querySelector('.hover-label');
+      if (lbl) lbl.textContent = 'OPEN PROJECT ↗';
+    });
+    addEventListener('click', e => {
+      const card = e.target.closest('.cover-grid .project');
+      if (!card || e.target.closest('a,button')) return;
+      e.preventDefault(); e.stopImmediatePropagation(); go(card);
+    }, true);
+    addEventListener('keydown', e => {
+      const card = e.target.closest && e.target.closest('.cover-grid .project');
+      if (!card || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault(); e.stopImmediatePropagation(); go(card);
+    }, true);
+  }
+
+  /* ---------- Project pages: menu toggle ---------- */
+  if (document.body.classList.contains('project-page-body')) {
+    const btn = document.querySelector('.menu-toggle'), nav = document.querySelector('#main-nav');
+    btn?.addEventListener('click', () => btn.setAttribute('aria-expanded', String(nav.classList.toggle('open'))));
   }
 
   /* ---------- Mini player ---------- */
