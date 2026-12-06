@@ -286,6 +286,87 @@
     btn?.addEventListener('click', () => btn.setAttribute('aria-expanded', String(nav.classList.toggle('open'))));
   }
 
+
+  /* ---------- Waveform audio players ---------- */
+  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  const players = [];
+  document.querySelectorAll('.wave-player').forEach(box => {
+    const peaks = (box.dataset.peaks || '').split(',').map(Number).filter(n => !isNaN(n));
+    const btn = box.querySelector('.wp-play'), wave = box.querySelector('.wp-wave'), canvas = wave.querySelector('canvas');
+    const cur = box.querySelector('.wp-cur');
+    const total = parseFloat(box.dataset.duration) || 0;
+    let audio = null, hoverX = -1;
+    const ctx = canvas.getContext('2d');
+    const draw = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2), w = wave.clientWidth, h = wave.clientHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const n = peaks.length, gap = 2, bw = Math.max(1, (w - gap * (n - 1)) / n);
+      const progress = audio && (audio.duration || total) ? audio.currentTime / (audio.duration || total) : 0;
+      const cs = getComputedStyle(box);
+      const played = cs.getPropertyValue('--wp-played').trim() || '#f1f0e9';
+      const rest = cs.getPropertyValue('--wp-rest').trim() || 'rgba(241,240,233,.22)';
+      const hover = cs.getPropertyValue('--wp-hover').trim() || 'rgba(188,196,165,.55)';
+      for (let i = 0; i < n; i++) {
+        const x = i * (bw + gap), bh = Math.max(2, peaks[i] * (h - 4));
+        const f = (x + bw / 2) / w;
+        ctx.fillStyle = f <= progress ? played : (hoverX >= 0 && x <= hoverX ? hover : rest);
+        ctx.fillRect(x, (h - bh) / 2, bw, bh);
+      }
+    };
+    const ensure = () => {
+      if (audio) return audio;
+      audio = new Audio(box.dataset.src);
+      audio.preload = 'auto';
+      audio.addEventListener('timeupdate', () => {
+        cur.textContent = fmt(audio.currentTime);
+        wave.setAttribute('aria-valuenow', Math.floor(audio.currentTime));
+        wave.setAttribute('aria-valuetext', fmt(audio.currentTime) + ' of ' + fmt(audio.duration || total));
+        draw();
+      });
+      audio.addEventListener('play', () => {
+        players.forEach(p => { if (p !== audio && !p.paused) p.pause(); });
+        box.classList.add('is-playing'); btn.setAttribute('aria-label', 'Pause ' + box.dataset.title);
+        if ('mediaSession' in navigator) {
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({ title: box.dataset.title, artist: box.dataset.artist, album: box.dataset.album || '',
+              artwork: box.dataset.art ? [{ src: new URL(box.dataset.art, location.href).href, sizes: '512x512', type: 'image/jpeg' }] : [] });
+            navigator.mediaSession.setActionHandler('play', () => audio.play());
+            navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+            navigator.mediaSession.setActionHandler('seekto', d => { audio.currentTime = d.seekTime; });
+          } catch (_) {}
+        }
+      });
+      audio.addEventListener('pause', () => { box.classList.remove('is-playing'); btn.setAttribute('aria-label', 'Play ' + box.dataset.title); });
+      audio.addEventListener('ended', () => { audio.currentTime = 0; draw(); });
+      players.push(audio);
+      return audio;
+    };
+    btn.addEventListener('click', () => { const a = ensure(); a.paused ? a.play() : a.pause(); });
+    const seekTo = clientX => {
+      const r = wave.getBoundingClientRect(), f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      const a = ensure();
+      const go = () => { a.currentTime = f * (a.duration || total); draw(); };
+      a.readyState >= 1 ? go() : a.addEventListener('loadedmetadata', go, { once: true });
+      if (a.paused) a.play();
+    };
+    wave.addEventListener('click', e => seekTo(e.clientX));
+    wave.addEventListener('pointermove', e => { hoverX = e.clientX - wave.getBoundingClientRect().left; draw(); });
+    wave.addEventListener('pointerleave', () => { hoverX = -1; draw(); });
+    wave.addEventListener('keydown', e => {
+      const a = ensure(), d = a.duration || total;
+      if (e.key === 'ArrowRight') { a.currentTime = Math.min(d, a.currentTime + 5); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { a.currentTime = Math.max(0, a.currentTime - 5); e.preventDefault(); }
+      else if (e.key === 'Home') { a.currentTime = 0; e.preventDefault(); }
+      else if (e.key === ' ' || e.key === 'Enter') { a.paused ? a.play() : a.pause(); e.preventDefault(); }
+      draw();
+    });
+    addEventListener('resize', draw);
+    if ('ResizeObserver' in window) new ResizeObserver(draw).observe(wave);
+    draw();
+  });
+
   /* ---------- Mini player ---------- */
   if (page === 'music') {
     const videos = () => [...document.querySelectorAll('.pc-video[data-yt]')];

@@ -451,3 +451,24 @@ html.pro-js .pp-head>*:nth-child(5){animation-delay:.24s}
 .choice-index,.choice-sub,.landing-stream__label,.landing-stream__platforms a span,.landing-beatstars__copy small,.landing-heading{font-size:11px!important}
 .landing-beatstars__copy strong{font-size:12px!important}
 @media (min-width:1200px){.choice-sub,.landing-stream__platforms a span,.landing-beatstars__copy small,.landing-heading,.landing-stream__label{font-size:12px!important}.landing-beatstars__copy strong{font-size:13px!important}}
+
+/* --- Waveform audio player --- */
+.wave-player{--wp-played:#f1f0e9;--wp-rest:rgba(241,240,233,.2);--wp-hover:rgba(188,196,165,.55);
+  display:flex;align-items:center;gap:18px;margin:22px 0 0;padding:16px 18px 16px 16px;border:1px solid var(--pro-line-strong);
+  background:linear-gradient(180deg,var(--pro-ink-3),var(--pro-ink-2));box-shadow:var(--pro-shadow)}
+.wp-play{all:unset;cursor:pointer;flex-shrink:0;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--pro-paper);color:#080807;transition:transform .4s var(--pro-ease),background-color .3s,box-shadow .4s}
+.wp-play:hover{transform:scale(1.06);box-shadow:0 0 0 8px rgba(241,240,233,.07)}
+.wp-play:focus-visible{outline:2px solid var(--pro-accent);outline-offset:4px}
+.wp-icon{width:0;height:0;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent currentColor;margin-left:4px;transition:all .25s}
+.wave-player.is-playing .wp-icon{width:14px;height:18px;border:0;margin-left:0;background:linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px,currentColor 9px 14px)}
+.wave-player.is-playing .wp-play{box-shadow:0 0 0 0 rgba(241,240,233,.25);animation:pro-pulse 2.2s ease-out infinite}
+@keyframes pro-pulse{0%{box-shadow:0 0 0 0 rgba(241,240,233,.22)}100%{box-shadow:0 0 0 18px rgba(241,240,233,0)}}
+.wp-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.wp-top{display:flex;justify-content:space-between;gap:12px;font:400 11px/1.4 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.wp-title{color:var(--pro-accent)}
+.wp-time{color:rgba(241,240,233,.6);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wp-wave{position:relative;height:54px;cursor:pointer;touch-action:manipulation}
+.wp-wave canvas{display:block;width:100%;height:100%}
+.wp-wave:focus-visible{outline:2px solid var(--pro-accent);outline-offset:4px}
+@media (max-width:480px){.wave-player{gap:14px;padding:14px 12px}.wp-play{width:48px;height:48px}.wp-wave{height:44px}}
+@media (prefers-reduced-motion:reduce){.wave-player.is-playing .wp-play{animation:none}}
