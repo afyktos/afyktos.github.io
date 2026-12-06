@@ -155,7 +155,7 @@
   }
 
 
-  /* ---------- Inquiry form: builds a ready-to-send email ---------- */
+  /* ---------- Inquiry form: sends straight to the inbox (email app as fallback) ---------- */
   document.querySelectorAll('form.inquiry').forEach(form => {
     const note = form.querySelector('.inquiry-note');
     form.addEventListener('submit', e => {
@@ -173,19 +173,38 @@
       }
       const type = get('type') || 'Project';
       const subject = `${type} inquiry — ${get('name')}`;
-      const body = [
-        `Type: ${type}`,
-        `Name: ${get('name')}`,
-        `Email: ${get('email')}`,
-        get('budget') && `Budget: ${get('budget')}`,
-        get('deadline') && `Deadline: ${get('deadline')}`,
-        '',
-        get('message'),
-        '',
-        `— sent from ${location.hostname}${location.pathname}`
-      ].filter(x => x !== '' && x !== undefined && x !== false).join('\n').replace(/\n(?=[^\n]*$)/, '\n\n');
-      location.href = `mailto:afyktos@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      if (note) note.innerHTML = 'Your email app should open now. If it doesn’t, write to <a href="mailto:afyktos@gmail.com">afyktos@gmail.com</a>.';
+      const mailto = () => {
+        const body = [`Type: ${type}`, `Name: ${get('name')}`, `Email: ${get('email')}`,
+          get('budget') && `Budget: ${get('budget')}`, get('deadline') && `Deadline: ${get('deadline')}`, '', get('message')]
+          .filter(x => x !== false && x !== undefined).join('\n');
+        location.href = `mailto:afyktos@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      };
+      if (get('_honey')) return;
+      const btn = form.querySelector('.inquiry-send');
+      btn.disabled = true; form.classList.add('is-sending');
+      if (note) note.textContent = 'Sending…';
+      fetch('https://formsubmit.co/ajax/afyktos@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: subject, _template: 'table', _captcha: 'false', _replyto: get('email'),
+          Type: type, Name: get('name'), Email: get('email'),
+          Budget: get('budget') || '—', Deadline: get('deadline') || '—',
+          Project: get('message'), Page: location.pathname
+        })
+      }).then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(d => {
+          if (d && (d.success === true || d.success === 'true')) {
+            form.classList.add('is-sent');
+            form.reset();
+            if (note) note.textContent = 'Sent. Thank you — I’ll get back to you soon.';
+          } else { throw new Error('not sent'); }
+        })
+        .catch(() => {
+          if (note) note.innerHTML = 'Couldn’t send right now — opening your email app instead. Or write to <a href="mailto:afyktos@gmail.com">afyktos@gmail.com</a>.';
+          mailto();
+        })
+        .finally(() => { btn.disabled = false; form.classList.remove('is-sending'); });
     });
     form.addEventListener('input', e => e.target.closest('.field')?.classList.remove('is-error'));
   });

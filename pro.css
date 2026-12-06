@@ -616,3 +616,6 @@ html.pro-scrolled .site-header{background:#080807!important;-webkit-backdrop-fil
 @media (max-width:1023px){.pp-cover{justify-self:center;max-width:460px}}
 .pp-meta>div{grid-template-columns:minmax(0,34%) minmax(0,1fr)!important}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+
+.inquiry.is-sending .inquiry-send{opacity:.6;pointer-events:none}
+.inquiry.is-sent .inquiry-note{color:#3f5a1e!important;font-weight:600}
