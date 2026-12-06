@@ -49,7 +49,7 @@ body .hero{position:relative;isolation:isolate;min-height:clamp(520px,72svh,840p
     radial-gradient(50% 60% at 95% 85%,rgba(241,240,233,.05),transparent 65%),
     linear-gradient(180deg,#0b0b0a 0%,#070706 100%)!important}
 body .hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(420px 420px at var(--mx,30%) var(--my,40%),rgba(188,196,165,.10),transparent 70%);transition:opacity .4s}
+  background:radial-gradient(520px 520px at var(--mx,30%) var(--my,40%),rgba(188,196,165,.035),transparent 70%);transition:opacity .4s}
 body .hero h1{text-shadow:0 30px 80px rgba(0,0,0,.6)}
 body .hero h1 em{-webkit-text-stroke:1.2px var(--pro-accent)!important}
 .hero-kicker span{background:var(--pro-accent)!important}
@@ -71,18 +71,6 @@ html.pro-js body .hero h1 em{display:inline-block;animation:pro-rise 1.1s .12s v
 html.pro-js body .hero .hero-topline,html.pro-js body .hero .hero-bottom{animation:pro-fade 1s .35s var(--pro-ease) both}
 @keyframes pro-rise{from{opacity:0;transform:translateY(40px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @keyframes pro-fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-
-/* --- "Worked with" marquee --------------------------------------------- */
-.pro-marquee{position:relative;overflow:hidden;border-block:1px solid var(--pro-line);background:var(--pro-ink);padding:18px 0;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.pro-marquee__label{position:absolute;left:var(--finish-side,24px);top:50%;transform:translateY(-50%);z-index:2;font:400 11px/1 'DM Mono',monospace;letter-spacing:.14em;color:var(--pro-accent);background:var(--pro-ink);padding:8px 14px 8px 0;display:none}
-.pro-marquee__track{display:flex;width:max-content;animation:pro-marquee 48s linear infinite}
-.pro-marquee:hover .pro-marquee__track{animation-play-state:paused}
-.pro-marquee__group{display:flex;align-items:center;flex-shrink:0}
-.pro-marquee__item{font:400 clamp(22px,2.6vw,36px)/1 Anton,'Arial Narrow',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(241,240,233,.55);padding:0 22px;white-space:nowrap;transition:color .3s,-webkit-text-stroke-color .3s}
-.pro-marquee__item:hover{color:var(--pro-paper);-webkit-text-stroke-color:var(--pro-paper)}
-.pro-marquee__sep{width:7px;height:7px;background:var(--pro-accent);transform:rotate(45deg);flex-shrink:0;opacity:.8}
-@keyframes pro-marquee{to{transform:translateX(-50%)}}
 
 /* --- Section headings: same structure on music and art ----------------- */
 .pro-heading,.section-heading{position:relative}
@@ -109,10 +97,8 @@ html.pro-js body .hero .hero-topline,html.pro-js body .hero .hero-bottom{animati
 .pc-card .pc-video,.physical-card img,.project-image{overflow:hidden}
 .pc-card .pc-video img,.physical-card img{transition:transform .9s var(--pro-ease),filter .6s}
 .pc-card:hover .pc-video img,.physical-card:hover img{transform:scale(1.045)}
-.pc-card .pc-video img{filter:saturate(.85) contrast(1.05)}
-.pc-card:hover .pc-video img{filter:none}
-.pc-play{transition:background-color .3s,color .3s,transform .4s var(--pro-ease)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(8,8,7,.55)!important}
-.pc-play:hover{background:var(--pro-paper)!important;color:#080807!important;transform:scale(1.04)}
+.pc-play span{transition:background-color .3s,color .3s,transform .4s var(--pro-ease)}
+.pc-play:hover span{background:var(--pro-paper)!important;color:#080807!important;transform:scale(1.04)}
 .pc-card.is-playing{box-shadow:var(--pro-shadow-hover)}
 .pc-card.is-playing .pc-play span{visibility:hidden}
 .pc-card.is-playing .pc-play::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:14px;
@@ -155,13 +141,13 @@ html.pro-js body .hero .hero-topline,html.pro-js body .hero .hero-bottom{animati
 /* --- Home ---------------------------------------------------------------- */
 .landing-shell{position:relative;isolation:isolate}
 .landing-shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(700px 520px at var(--mx,50%) var(--my,30%),rgba(188,196,165,.09),transparent 70%),
+  background:radial-gradient(700px 520px at var(--mx,50%) var(--my,30%),rgba(188,196,165,.03),transparent 70%),
              radial-gradient(90% 60% at 50% 0%,rgba(241,240,233,.05),transparent 70%)}
 .choice{overflow:hidden!important;isolation:isolate}
 .choice::before{content:"";position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;opacity:.13;filter:grayscale(1) contrast(1.1);transform:scale(1.06);transition:opacity .7s var(--pro-ease),filter .7s,transform 1.2s var(--pro-ease)}
 .choice::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(8,8,7,.35),rgba(8,8,7,.82)),radial-gradient(360px circle at var(--cx,50%) var(--cy,50%),rgba(188,196,165,.16),transparent 60%)}
-.choice[href="music/"]::before{background-image:url("assets/home-music.webp")}
+  background:linear-gradient(180deg,rgba(8,8,7,.35),rgba(8,8,7,.82)),radial-gradient(360px circle at var(--cx,50%) var(--cy,50%),rgba(188,196,165,.06),transparent 60%)}
+.choice[href="music/"]::before{background-image:url("assets/home-music.webp?v=2")}
 .choice[href="art/"]::before{background-image:url("assets/home-art.webp")}
 .choice:hover::before,.choice:focus-visible::before{opacity:.42;filter:grayscale(0) contrast(1.05);transform:scale(1)}
 .choice:hover{border-color:rgba(188,196,165,.5)!important}
@@ -171,7 +157,7 @@ html.pro-js body .hero .hero-topline,html.pro-js body .hero .hero-bottom{animati
 .choice:hover .choice-title{letter-spacing:.05em!important}
 .landing-stream__platforms a{transition:background-color .3s,color .3s}
 .landing-stream__platforms a:hover{background:var(--pro-paper)!important;color:#080807!important}
-.landing-stream__platforms a:hover svg{stroke:#080807}
+.landing-stream__platforms a:first-child:hover svg path{stroke:var(--pro-paper)!important}
 .landing-beatstars__arrow{transition:transform .45s var(--pro-ease)}
 .landing-beatstars:hover .landing-beatstars__arrow{transform:translate(4px,-4px)}
 html.pro-js .landing-center>*{animation:pro-fade .9s var(--pro-ease) both}
@@ -221,7 +207,7 @@ a:focus-visible,button:focus-visible,.project:focus-visible{outline:2px solid va
 
 /* --- Reduced motion ---------------------------------------------------- */
 @media (prefers-reduced-motion:reduce){
-  body::after,.pro-marquee__track,.pc-card.is-playing .pc-play::after,.pro-dock__eq{animation:none!important}
+  body::after,.pc-card.is-playing .pc-play::after,.pro-dock__eq{animation:none!important}
   html.pro-js .pro-reveal{opacity:1!important;transform:none!important;transition:none!important}
   html.pro-js body .hero h1,html.pro-js body .hero h1 em,html.pro-js body .hero .hero-topline,html.pro-js body .hero .hero-bottom,html.pro-js .landing-center>*{animation:none!important}
   .pc-card,.physical-card,.choice,.project .project-image,.landing-beatstars{transition:none!important;transform:none!important}
@@ -233,3 +219,16 @@ a:focus-visible,button:focus-visible,.project:focus-visible{outline:2px solid va
 /* Card platform links: keep the arrow with its word */
 .pc-links a{letter-spacing:.06em!important}
 @media (min-width:768px) and (max-width:1199px){.pc-links a{letter-spacing:.02em!important}}
+
+/* --- Art covers: symmetric editorial grid (2 featured + 8) ------------- */
+.covers-section .cover-grid{grid-auto-flow:dense!important;align-items:start!important}
+@media (min-width:1024px){
+  .covers-section .cover-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:40px 22px!important}
+  .covers-section .cover-grid>.project:first-child{grid-column:1/3!important;grid-row:1/3!important}
+  .covers-section .cover-grid>.project:last-child:nth-child(n){grid-column:3/5!important;grid-row:3/5!important}
+}
+@media (max-width:1023px){
+  .covers-section .cover-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .covers-section .cover-grid>.project:first-child,.covers-section .cover-grid>.project:last-child:nth-child(n){grid-column:1/-1!important}
+}
+.covers-section .cover-grid>.project:first-child .project-caption h3,.covers-section .cover-grid>.project:last-child .project-caption h3{font-size:clamp(24px,2.4vw,36px)!important}

@@ -1,6 +1,6 @@
 /* pro.js — Afyktos interactions (2026-12-06)
-   Scroll reveal, header state, progress bar, pointer light, cover tilt,
-   "worked with" marquee and a mini player that keeps playing while you browse. */
+   Scroll reveal, header state, progress bar, pointer light, cover tilt
+   and a mini player that keeps playing while you browse. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -38,40 +38,6 @@
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
       targets.forEach(t => io.observe(t));
-    }
-  }
-
-  /* ---------- "Worked with" marquee ---------- */
-  const names = {
-    music: ['Villa Velli', 'Scoop Dolla', 'Jae Skeese', 'Ferris Blusa', 'Big Cheeko', 'Blaq Medici', 'Agallah The Don', 'Fli Fetti', 'Haron Yosef', 'P.Dot57', 'Sadomas', 'Glueski', 'OG Sole'],
-    art: ['Flee Lord', 'Eto', 'Recognize Ali', 'Giallo Point', 'Blaq Medici', 'Agallah The Don', 'Shirea609', 'Cambatta', 'Ferris Blusa', 'Witt', 'Mia Wallace', 'Haron Yosef', '518 Petrovic', 'Mount Omni Records']
-  }[page];
-  if (names) {
-    const anchor = page === 'music' ? document.querySelector('.beatstars-strip') : document.querySelector('.hero');
-    if (anchor) {
-      const wrap = document.createElement('section');
-      wrap.className = 'pro-marquee';
-      wrap.setAttribute('aria-label', page === 'music' ? 'Artists Afyktos has produced for' : 'Artists and labels Afyktos has designed for');
-      const group = () => {
-        const g = document.createElement('div');
-        g.className = 'pro-marquee__group';
-        names.forEach(n => {
-          const s = document.createElement('span');
-          s.className = 'pro-marquee__item';
-          s.textContent = n;
-          const d = document.createElement('i');
-          d.className = 'pro-marquee__sep';
-          g.append(s, d);
-        });
-        return g;
-      };
-      const track = document.createElement('div');
-      track.className = 'pro-marquee__track';
-      const a = group(); const b = group();
-      b.setAttribute('aria-hidden', 'true');
-      track.append(a, b);
-      wrap.appendChild(track);
-      anchor.after(wrap);
     }
   }
 
