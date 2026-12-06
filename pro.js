@@ -500,11 +500,10 @@
         setCorner(cy < innerHeight / 2, cx < innerWidth / 2);
         const after = dock.getBoundingClientRect();
         dock.style.transform = 'translate(' + (before.left - after.left) + 'px,' + (before.top - after.top) + 'px) scale(1.035)';
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          dock.style.transition = 'transform .75s cubic-bezier(.18,1.35,.35,1)';
-          dock.style.transform = '';
-          setTimeout(() => { dock.style.transition = ''; }, 800);
-        }));
+        void dock.offsetWidth; /* lock the start position, then spring to the corner in the same frame */
+        dock.style.transition = 'transform .75s cubic-bezier(.18,1.35,.35,1)';
+        dock.style.transform = '';
+        setTimeout(() => { dock.style.transition = ''; }, 800);
       };
       handle.addEventListener('pointerup', drop);
       handle.addEventListener('pointercancel', drop);
@@ -524,13 +523,20 @@
       const item = queue[pos];
       if (!dock) build();
       const box = dock.querySelector('.pro-dock__video');
-      box.innerHTML = '';
-      const f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.yt) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-      f.title = item.title || 'YouTube video';
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.allowFullscreen = true;
-      box.appendChild(f);
+      /* the cover shows straight away; the video loads once the player has slid in (no stutter) */
+      box.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(item.yt) + '/hqdefault.jpg")';
+      const wasOpen = dock.classList.contains('is-open');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => {
+        box.querySelectorAll('iframe').forEach(x => x.remove());
+        const f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.yt) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+        f.title = item.title || 'YouTube video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        f.addEventListener('load', () => f.classList.add('is-ready'));
+        box.appendChild(f);
+      }, wasOpen ? 140 : 420);
       titleEl.textContent = item.title || '';
       labelEl.textContent = item.label || 'Now playing';
       dock.querySelector('.pro-dock__count').textContent = String(pos + 1).padStart(2, '0') + ' / ' + String(queue.length).padStart(2, '0');
@@ -548,7 +554,8 @@
       pad();
       if (onChange) onChange(-1, null);
       pos = -1; onChange = null;
-      setTimeout(() => { if (pos < 0) dock.querySelector('.pro-dock__video').innerHTML = ''; }, 500);
+      const vb = dock.querySelector('.pro-dock__video'); clearTimeout(vb._t);
+      setTimeout(() => { if (pos < 0) { vb.innerHTML = ''; vb.style.backgroundImage = ''; } }, 500);
     };
     addEventListener('keydown', e => { if (e.key === 'Escape' && dock?.classList.contains('is-open')) close(); });
 
@@ -603,12 +610,19 @@
       lb.querySelector('.lb-title').textContent = title;
       let cur = 0, last = null;
       const full = f => { const im = f.querySelector('img'); const ss = im.getAttribute('srcset'); if (ss) { const c = ss.split(',').map(x => x.trim().split(/\s+/)); return new URL(c[c.length - 1][0], location.href).href; } return im.currentSrc || im.src; };
+      let dir = 1;
       const show = i => {
+        dir = i < cur ? -1 : 1;
         cur = (i + shots.length) % shots.length;
         const f = shots[cur], src = full(f), im = f.querySelector('img');
+        const first = !lb.classList.contains('is-open');
+        lb.style.setProperty('--dir', dir || 1);
         lb.classList.add('is-swap');
-        const pre = new Image(); pre.onload = pre.onerror = () => { img.src = src; img.alt = im.alt; img.classList.toggle('is-mock', f.classList.contains('is-mock')); lb.classList.remove('is-swap'); };
+        let loaded = false, waited = first;
+        const put = () => { if (!loaded || !waited) return; img.src = src; img.alt = im.alt; img.classList.toggle('is-mock', f.classList.contains('is-mock')); lb.classList.add('is-in'); lb.classList.remove('is-swap'); requestAnimationFrame(() => lb.classList.remove('is-in')); };
+        const pre = new Image(); pre.onload = pre.onerror = () => { loaded = true; put(); };
         pre.src = src;
+        if (!first) setTimeout(() => { waited = true; put(); }, 200);
         count.textContent = String(cur + 1).padStart(2, '0');
         dots.forEach((d, k) => d.classList.toggle('on', k === cur));
         [-1, 1].forEach(d => { const n = new Image(); n.src = full(shots[(cur + d + shots.length) % shots.length]); });
