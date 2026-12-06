@@ -1,4 +1,4 @@
-/* pro.js — Afyktos interactions (2026-12-06)
+/* Afyktos — site interactions
    Scroll reveal, header state, progress bar, pointer light, cover tilt
    and a mini player that keeps playing while you browse. */
 (() => {
@@ -103,7 +103,7 @@
   }
 
 
-  /* ---------- Home logo: drop-in, tilt, click to change ink ---------- */
+  /* ---------- Home logo: drop-in, tilt, print effect on click ---------- */
   const logo = document.querySelector('.landing-logo');
   if (logo) {
     const img = logo.querySelector('.main-logo');
