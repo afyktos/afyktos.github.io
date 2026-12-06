@@ -1020,3 +1020,4 @@ html.intro.pro-js .landing-center>*:nth-child(5){animation-delay:1.79s}
 html::view-transition{background:#c9322d}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .stage-screen{cursor:pointer}
+.site-header nav .nav-switch .nav-switch-k{color:#0b0b0a!important;opacity:1}.site-header nav .nav-switch:hover .nav-switch-k{color:var(--pro-accent)!important}
