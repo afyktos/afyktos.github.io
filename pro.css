@@ -991,7 +991,7 @@ body .hero .services a{white-space:nowrap}@media (min-width:768px) and (max-widt
 .project:hover .project-image.has-vinyl{background:radial-gradient(circle at 70% 50%,#262422,#121211 70%)}
 
 /* ===== First-visit intro (home) ===== */
-html.intro::before{content:"KAVALA, GR — EST. 2014";position:fixed;inset:0;z-index:5000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:42px;box-sizing:border-box;background:linear-gradient(#e0453a,#e0453a) 50% calc(50% + 92px)/0 2px no-repeat,#050505;color:rgba(241,240,233,.45);font:400 11px/1 'DM Mono',monospace;letter-spacing:.24em;animation:intro-curtain 2.1s cubic-bezier(.76,0,.24,1) forwards,intro-line 1.1s .25s cubic-bezier(.2,.8,.2,1) forwards}
+html.intro::before{content:"MUSIC PRODUCER & ART DIRECTOR";position:fixed;inset:0;z-index:5000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:42px;box-sizing:border-box;background:linear-gradient(#e0453a,#e0453a) 50% calc(50% + 92px)/0 2px no-repeat,#050505;color:rgba(241,240,233,.45);font:400 11px/1 'DM Mono',monospace;letter-spacing:.24em;animation:intro-curtain 2.1s cubic-bezier(.76,0,.24,1) forwards,intro-line 1.1s .25s cubic-bezier(.2,.8,.2,1) forwards}
 html.intro::after{content:"";position:fixed;left:50%;top:50%;z-index:5001;width:min(420px,72vw);aspect-ratio:869/359;transform:translate(-50%,-50%);background:url(assets/l.webp) 50% 50%/138% auto no-repeat;pointer-events:none;animation:intro-stamp 2.1s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes intro-stamp{
   0%{opacity:0;transform:translate(-50%,-50%) scale(1.35);filter:blur(10px) drop-shadow(-14px 8px 0 #e0453a) drop-shadow(12px -8px 0 #8a1d16)}
@@ -1039,3 +1039,11 @@ html::view-transition{background:#c9322d}
 .inquiry .inquiry-send{min-height:48px!important}
 @media (max-width:767px){.inquiry .chip span{min-height:42px!important}}
 .inquiry .inquiry-types legend b{display:none}
+/* Mount Omni: a red slide when the logo changes */
+.omni-logo-stage{position:relative;overflow:hidden}
+.omni-logo-stage::after{content:"";position:absolute;inset:0;z-index:3;background:#e0453a;transform:translateX(-101%);pointer-events:none}
+.omni-logo-stage.is-wipe::after{animation:omni-wipe .76s cubic-bezier(.76,0,.24,1) both}
+.omni-logo-stage.is-wipe img{animation:omni-img .76s cubic-bezier(.76,0,.24,1) both}
+@keyframes omni-wipe{0%{transform:translateX(-101%)}45%,55%{transform:translateX(0)}100%{transform:translateX(101%)}}
+@keyframes omni-img{0%{transform:none}45%{transform:translateX(4%) scale(.98)}55%{transform:translateX(-4%) scale(.98)}100%{transform:none}}
+.omni-logo-stage .omni-switch{z-index:4}
