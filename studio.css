@@ -1,5 +1,5 @@
 /* Shared visual language across the landing page and both portfolios. */
-:root{--studio-paper:#f1f0e9;--studio-line:#35362f;--studio-accent:#bcc4a5;--studio-muted:#aaa99e}
+:root{--studio-paper:#f1f0e9;--studio-line:#35362f;--studio-accent:#e0453a;--studio-muted:#aaa99e}
 a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--studio-accent);outline-offset:4px}
 button{font-family:'DM Mono',monospace}

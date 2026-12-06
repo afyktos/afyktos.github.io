@@ -198,9 +198,10 @@
             form.classList.add('is-sent');
             form.reset();
             if (note) note.textContent = 'Sent. Thank you — I’ll get back to you soon.';
-          } else { throw new Error('not sent'); }
+          } else { throw new Error((d && d.message) || 'not sent'); }
         })
-        .catch(() => {
+        .catch(err => {
+          if (window.console) console.warn('Inquiry form:', err && err.message ? err.message : err);
           if (note) note.innerHTML = 'Couldn’t send right now — opening your email app instead. Or write to <a href="mailto:afyktos@gmail.com">afyktos@gmail.com</a>.';
           mailto();
         })
