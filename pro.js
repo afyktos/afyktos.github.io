@@ -177,24 +177,6 @@
   }
 
 
-  /* ---------- Home doors: flip through the artwork ---------- */
-  document.querySelectorAll('.door').forEach((door, di) => {
-    const imgs = [...door.querySelectorAll('.door-frames img')];
-    if (imgs.length < 2) return;
-    let i = 0, timer = null;
-    const step = () => { imgs[i].classList.remove('is-on'); i = (i + 1) % imgs.length; imgs[i].classList.add('is-on'); };
-    const start = ms => { if (!timer && !reduce) timer = setInterval(step, ms); };
-    const stop = () => { clearInterval(timer); timer = null; };
-    if (finePointer) {
-      door.addEventListener('pointerenter', () => { step(); start(650); });
-      door.addEventListener('pointerleave', stop);
-      door.addEventListener('focus', () => start(650));
-      door.addEventListener('blur', stop);
-    } else if ('IntersectionObserver' in window) {
-      new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? setTimeout(() => start(1600), di * 800) : stop()), { threshold: 0.4 }).observe(door);
-    }
-  });
-
   /* ---------- Tilt on release covers (mouse only) ---------- */
   if (finePointer && !reduce && page !== 'home') {
     document.querySelectorAll('.pp-cover').forEach(c => {
@@ -277,62 +259,9 @@
 
 
 
-  /* ---------- Release stages: tracklist drives the video ---------- */
-  const embedUrl = id => 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-  const stages = [];
-  const resetStage = st => {
-    const screen = st.querySelector('.stage-screen');
-    const f = screen.querySelector('iframe');
-    if (f) f.remove();
-    st.classList.remove('is-live');
-  };
-  window.__afyStopAll = except => {
-    stages.forEach(st => { if (st !== except) resetStage(st); });
-    if (except && window.__afyCloseDock) window.__afyCloseDock();
-  };
-  document.querySelectorAll('.st-tracks').forEach(list => {
-    const st = document.getElementById(list.dataset.stage);
-    if (!st) return;
-    stages.push(st);
-    const screen = st.querySelector('.stage-screen');
-    const num = st.querySelector('.st-num'), title = st.querySelector('.st-title'), sub = st.querySelector('.st-sub');
-    const now = st.querySelector('.stage-now span'), yt = st.querySelector('.stage-yt'), play = st.querySelector('.st-play');
-    const tracks = [...list.querySelectorAll('.st-track')];
-    let current = 0;
-    const select = (i, autoplay) => {
-      current = i;
-      const t = tracks[i];
-      tracks.forEach(x => x.toggleAttribute('aria-current', x === t));
-      if (t.hasAttribute('aria-current')) t.setAttribute('aria-current', 'true');
-      const n = String(i + 1).padStart(2, '0');
-      num.textContent = n; title.textContent = t.dataset.title; sub.textContent = t.dataset.sub || '';
-      now.textContent = n + ' / ' + t.dataset.title.toUpperCase();
-      yt.href = 'https://www.youtube.com/watch?v=' + t.dataset.yt;
-      play.setAttribute('aria-label', 'Play ' + t.dataset.title);
-      if (!autoplay) return;
-      window.__afyStopAll(st);
-      let f = screen.querySelector('iframe');
-      if (!f) {
-        f = document.createElement('iframe');
-        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-        f.allowFullscreen = true;
-        f.referrerPolicy = 'strict-origin-when-cross-origin';
-        screen.appendChild(f);
-      }
-      f.title = t.dataset.title + ' — ' + (st.dataset.label || 'video');
-      f.src = embedUrl(t.dataset.yt);
-      st.classList.add('is-live');
-      const r = st.getBoundingClientRect();
-      if (r.top < 70 || r.bottom > innerHeight) st.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-    };
-    tracks.forEach((t, i) => t.addEventListener('click', () => select(i, true)));
-    play.addEventListener('click', () => select(current, true));
-  });
-
-  /* ---------- Mini player ---------- */
+  /* ---------- One pop-up player for every video on the music page ---------- */
   if (page === 'music') {
-    const videos = () => [...document.querySelectorAll('.pc-video[data-yt]')];
-    let dock, frame, titleEl, current = -1;
+    let dock, titleEl, labelEl, queue = [], pos = -1, onChange = null;
     const build = () => {
       dock = document.createElement('aside');
       dock.className = 'pro-dock';
@@ -341,64 +270,88 @@
         '<div class="pro-dock__video"></div>' +
         '<div class="pro-dock__bar"><span class="pro-dock__eq" aria-hidden="true"></span>' +
         '<span class="pro-dock__meta"><span class="pro-dock__label">Now playing</span><span class="pro-dock__title" aria-live="polite"></span></span>' +
-        '<button type="button" data-act="prev" aria-label="Previous track">&#8592;</button>' +
-        '<button type="button" data-act="next" aria-label="Next track">&#8594;</button>' +
+        '<button type="button" data-act="prev" aria-label="Previous">&#8592;</button>' +
+        '<button type="button" data-act="next" aria-label="Next">&#8594;</button>' +
         '<button type="button" data-act="min" aria-label="Hide video" aria-pressed="false">&#8212;</button>' +
         '<button type="button" data-act="close" aria-label="Close player">&#215;</button></div>';
       document.body.appendChild(dock);
       titleEl = dock.querySelector('.pro-dock__title');
+      labelEl = dock.querySelector('.pro-dock__label');
       dock.addEventListener('click', e => {
-        const act = e.target.closest('button')?.dataset.act;
-        if (act === 'prev') play(current - 1);
-        if (act === 'next') play(current + 1);
+        const b = e.target.closest('button'); if (!b) return;
+        const act = b.dataset.act;
+        if (act === 'prev') go(pos - 1);
+        if (act === 'next') go(pos + 1);
         if (act === 'min') {
           const min = dock.classList.toggle('is-min');
-          e.target.closest('button').setAttribute('aria-pressed', String(min));
-          e.target.closest('button').setAttribute('aria-label', min ? 'Show video' : 'Hide video');
+          b.setAttribute('aria-pressed', String(min));
+          b.setAttribute('aria-label', min ? 'Show video' : 'Hide video');
         }
         if (act === 'close') close();
       });
     };
-    const mark = () => document.querySelectorAll('.pc-card').forEach((c, i) => {
-      const v = c.querySelector('.pc-video[data-yt]');
-      c.classList.toggle('is-playing', !!v && videos().indexOf(v) === current);
-    });
-    const play = i => {
-      const list = videos();
-      if (!list.length) return;
-      current = (i + list.length) % list.length;
-      const v = list[current];
+    const go = i => {
+      if (!queue.length) return;
+      pos = (i + queue.length) % queue.length;
+      const item = queue[pos];
       if (!dock) build();
       const box = dock.querySelector('.pro-dock__video');
       box.innerHTML = '';
-      frame = document.createElement('iframe');
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.dataset.yt) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-      frame.title = v.dataset.title || 'YouTube video';
-      frame.allow = 'autoplay; encrypted-media; picture-in-picture';
-      frame.allowFullscreen = true;
-      box.appendChild(frame);
-      titleEl.textContent = v.dataset.title || '';
+      const f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.yt) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+      f.title = item.title || 'YouTube video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      box.appendChild(f);
+      titleEl.textContent = item.title || '';
+      labelEl.textContent = item.label || 'Now playing';
       requestAnimationFrame(() => dock.classList.add('is-open'));
-      mark();
-      if (window.__afyStopAll) window.__afyStopAll(null);
+      if (onChange) onChange(pos, item);
+    };
+    const open = (items, i, cb) => {
+      if (onChange && onChange !== cb) onChange(-1, null);
+      queue = items; onChange = cb || null; go(i);
     };
     const close = () => {
       if (!dock) return;
       dock.classList.remove('is-open');
-      current = -1; mark();
-      setTimeout(() => { if (current < 0) dock.querySelector('.pro-dock__video').innerHTML = ''; }, 500);
+      if (onChange) onChange(-1, null);
+      pos = -1; onChange = null;
+      setTimeout(() => { if (pos < 0) dock.querySelector('.pro-dock__video').innerHTML = ''; }, 500);
     };
-    window.__afyCloseDock = () => close();
     addEventListener('keydown', e => { if (e.key === 'Escape' && dock?.classList.contains('is-open')) close(); });
-    /* Capture before the inline player so cards open the dock instead */
+
+    /* Video cards (collaborations + remixes) */
+    const cardQueue = () => [...document.querySelectorAll('.pc-video[data-yt]')].map(v => ({ yt: v.dataset.yt, title: v.dataset.title, el: v }));
+    const markCards = (p, item) => document.querySelectorAll('.pc-card').forEach(c => c.classList.toggle('is-playing', !!item && c.contains(item.el)));
     addEventListener('click', e => {
       const btn = e.target.closest('.pc-play');
       if (!btn) return;
       const v = btn.closest('.pc-video[data-yt]');
       if (!v) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      play(videos().indexOf(v));
+      e.preventDefault(); e.stopImmediatePropagation();
+      const q = cardQueue();
+      open(q, q.findIndex(x => x.el === v), markCards);
     }, true);
+
+    /* Releases: the cover plays, the tracklist picks */
+    document.querySelectorAll('.st-tracks').forEach(list => {
+      const st = document.getElementById(list.dataset.stage);
+      if (!st) return;
+      const tracks = [...list.querySelectorAll('.st-track')];
+      const label = st.dataset.label || '';
+      const now = st.querySelector('.stage-now span'), yt = st.querySelector('.stage-yt');
+      const items = tracks.map(t => ({ yt: t.dataset.yt, title: t.dataset.title + (t.dataset.sub ? ' — ' + t.dataset.sub : ''), label, el: t }));
+      let sel = 0;
+      const show = i => {
+        tracks.forEach((x, k) => { if (k === i) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+        const t = tracks[i];
+        now.textContent = String(i + 1).padStart(2, '0') + ' / ' + t.dataset.title.toUpperCase();
+        yt.href = 'https://www.youtube.com/watch?v=' + t.dataset.yt;
+      };
+      const sync = (p, item) => { st.classList.toggle('is-live', p >= 0); if (p >= 0) { sel = p; show(p); } };
+      tracks.forEach((t, i) => t.addEventListener('click', () => { sel = i; show(i); open(items, i, sync); }));
+      st.querySelector('.st-play').addEventListener('click', () => open(items, sel, sync));
+    });
   }
 })();
