@@ -448,3 +448,6 @@ html.pro-js .pp-head>*:nth-child(5){animation-delay:.24s}
 .dg-track span,.physical-head span,.physical-all,.print-copy .eyebrow,.print-open,.omni-caption,.omni-caption span,.pp-head .eyebrow,.section-heading .eyebrow{font-size:11px!important}
 .release-section .physical-head>span:last-child,.physical-showcase .physical-head>span:last-child,.covers-section .physical-head>span:last-child{font-size:11px!important}
 .physical-head>span{font-family:'DM Mono',monospace!important;letter-spacing:.12em!important;text-transform:uppercase;color:rgba(241,240,233,.6)!important}
+.choice-index,.choice-sub,.landing-stream__label,.landing-stream__platforms a span,.landing-beatstars__copy small,.landing-heading{font-size:11px!important}
+.landing-beatstars__copy strong{font-size:12px!important}
+@media (min-width:1200px){.choice-sub,.landing-stream__platforms a span,.landing-beatstars__copy small,.landing-heading,.landing-stream__label{font-size:12px!important}.landing-beatstars__copy strong{font-size:13px!important}}
