@@ -109,6 +109,104 @@
     });
   }
 
+
+  /* ---------- Home logo: drop-in, tilt, click to change ink ---------- */
+  const logo = document.querySelector('.landing-logo');
+  if (logo) {
+    const img = logo.querySelector('.main-logo');
+    const inner = document.createElement('span');
+    inner.className = 'landing-logo-inner';
+    const ink = document.createElement('span');
+    ink.className = 'logo-ink';
+    ink.setAttribute('aria-hidden', 'true');
+    const ring = document.createElement('span');
+    ring.className = 'logo-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    img.replaceWith(inner);
+    inner.append(img, ink);
+    logo.appendChild(ring);
+    const size = () => logo.style.setProperty('--logo-size', img.getBoundingClientRect().width + 'px');
+    size(); addEventListener('resize', size); img.addEventListener('load', size);
+    logo.setAttribute('role', 'button');
+    logo.setAttribute('tabindex', '0');
+    logo.setAttribute('aria-label', 'Afyktos logo — change colour');
+    const inks = ['#bcc4a5', '#c9322d', '#7d8cff', '#d4ad55', null];
+    const heading = document.querySelector('.landing-heading');
+    let n = -1;
+    const change = () => {
+      n = (n + 1) % inks.length;
+      const c = inks[n];
+      if (c) { logo.style.setProperty('--ink', c); logo.classList.add('is-inked'); }
+      else { logo.classList.remove('is-inked'); logo.style.removeProperty('--ink'); }
+      if (heading) heading.style.setProperty('color', c || '', c ? 'important' : '');
+      root.style.setProperty('--pro-accent', c || '#bcc4a5');
+      logo.classList.remove('is-pulse'); void logo.offsetWidth; logo.classList.add('is-pulse');
+    };
+    logo.addEventListener('click', change);
+    logo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); change(); } });
+    if (finePointer && !reduce) {
+      logo.addEventListener('pointermove', e => {
+        const r = logo.getBoundingClientRect();
+        logo.style.setProperty('--lry', (((e.clientX - r.left) / r.width - 0.5) * 18).toFixed(2) + 'deg');
+        logo.style.setProperty('--lrx', ((0.5 - (e.clientY - r.top) / r.height) * 18).toFixed(2) + 'deg');
+      });
+      logo.addEventListener('pointerleave', () => { logo.style.setProperty('--lrx', '0deg'); logo.style.setProperty('--lry', '0deg'); });
+    }
+  }
+
+  /* ---------- Cursor label over artwork and videos ---------- */
+  if (finePointer && !reduce && page !== 'home') {
+    const cur = document.createElement('div');
+    cur.className = 'pro-cursor';
+    cur.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cur);
+    root.classList.add('pro-has-cursor');
+    const label = el => el.closest('.pc-video') ? 'PLAY'
+      : el.closest('.flip-card') ? 'FLIP'
+      : el.closest('.myrex-cover-link') ? 'PLAY'
+      : el.closest('.project') ? 'VIEW' : '';
+    addEventListener('pointermove', e => {
+      cur.style.setProperty('--x', e.clientX + 'px');
+      cur.style.setProperty('--y', e.clientY + 'px');
+      const t = label(e.target);
+      if (t) { if (cur.textContent !== t) cur.textContent = t; cur.classList.add('is-on'); }
+      else cur.classList.remove('is-on');
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => cur.classList.remove('is-on'));
+
+    /* Tilt on release covers */
+    document.querySelectorAll('.myrex-cover-link, .flip-card').forEach(c => {
+      c.addEventListener('pointermove', e => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * 7).toFixed(2) + 'deg');
+        c.style.setProperty('--rx', ((0.5 - (e.clientY - r.top) / r.height) * 7).toFixed(2) + 'deg');
+      });
+      c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+    });
+  }
+
+
+  /* ---------- Myrex: the cover plays the video in place ---------- */
+  const myrexCol = document.querySelector('.myrex-art-column');
+  if (myrexCol) {
+    const link = myrexCol.querySelector('.myrex-cover-link');
+    const frame = myrexCol.querySelector('.player-frame iframe');
+    const cta = myrexCol.querySelector('.myrex-cover-cta');
+    if (link && frame) {
+      root.classList.add('pro-myrex-swap');
+      if (cta) cta.textContent = '▶ PLAY VIDEO';
+      link.setAttribute('aria-label', 'Play the Myrex video');
+      link.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        const src = frame.getAttribute('src');
+        frame.setAttribute('src', src + (src.includes('autoplay=1') ? '' : '&autoplay=1'));
+        myrexCol.classList.add('is-playing');
+        frame.focus({ preventScroll: true });
+      });
+    }
+  }
+
   /* ---------- Mini player ---------- */
   if (page === 'music') {
     const videos = () => [...document.querySelectorAll('.pc-video[data-yt]')];
