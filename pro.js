@@ -46,7 +46,7 @@
   const revealSel = [
     '.section-heading', '.pro-heading', '.release-titleline', '.myrex-description', '.credits', '.release-links',
     '.player', '.physical-showcase', '.physical-head', '.pc-card', '.project', '.print-layout', '.omni-grid figure',
-    '.contact h2', '.contact .email-link', '.flip-card', '.myrex-cover-link', '.pp-shot', '.pp-pager a', '.inquiry'
+    '.contact h2', '.contact .email-link', '.stage', '.st-list', '.pp-shot', '.pp-pager a', '.inquiry'
   ].join(',');
   if (!reduce && 'IntersectionObserver' in window && page !== 'home') {
     const items = [...document.querySelectorAll(revealSel)].filter(el => !el.closest('.hero'));
@@ -186,7 +186,7 @@
 
   /* ---------- Tilt on release covers (mouse only) ---------- */
   if (finePointer && !reduce && page !== 'home') {
-    document.querySelectorAll('.myrex-cover-link, .flip-card, .pp-cover').forEach(c => {
+    document.querySelectorAll('.pp-cover').forEach(c => {
       c.addEventListener('pointermove', e => {
         const r = c.getBoundingClientRect();
         c.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * 7).toFixed(2) + 'deg');
@@ -194,28 +194,6 @@
       });
       c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
     });
-  }
-
-
-  /* ---------- Myrex: the cover plays the video in place ---------- */
-  const myrexCol = document.querySelector('.myrex-art-column');
-  if (myrexCol) {
-    const link = myrexCol.querySelector('.myrex-cover-link');
-    const frame = myrexCol.querySelector('.player-frame iframe');
-    const cta = myrexCol.querySelector('.myrex-cover-cta');
-    if (link && frame) {
-      root.classList.add('pro-myrex-swap');
-      if (cta) cta.textContent = '▶ PLAY VIDEO';
-      link.setAttribute('aria-label', 'Play the Myrex video');
-      link.addEventListener('click', e => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        const src = frame.getAttribute('src');
-        frame.setAttribute('src', src + (src.includes('autoplay=1') ? '' : '&autoplay=1'));
-        myrexCol.classList.add('is-playing');
-        frame.focus({ preventScroll: true });
-      });
-    }
   }
 
 
@@ -287,84 +265,57 @@
   }
 
 
-  /* ---------- Waveform audio players ---------- */
-  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-  const players = [];
-  document.querySelectorAll('.wave-player').forEach(box => {
-    const peaks = (box.dataset.peaks || '').split(',').map(Number).filter(n => !isNaN(n));
-    const btn = box.querySelector('.wp-play'), wave = box.querySelector('.wp-wave'), canvas = wave.querySelector('canvas');
-    const cur = box.querySelector('.wp-cur');
-    const total = parseFloat(box.dataset.duration) || 0;
-    let audio = null, hoverX = -1;
-    const ctx = canvas.getContext('2d');
-    const draw = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2), w = wave.clientWidth, h = wave.clientHeight;
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      const n = peaks.length, gap = 2, bw = Math.max(1, (w - gap * (n - 1)) / n);
-      const progress = audio && (audio.duration || total) ? audio.currentTime / (audio.duration || total) : 0;
-      const cs = getComputedStyle(box);
-      const played = cs.getPropertyValue('--wp-played').trim() || '#f1f0e9';
-      const rest = cs.getPropertyValue('--wp-rest').trim() || 'rgba(241,240,233,.22)';
-      const hover = cs.getPropertyValue('--wp-hover').trim() || 'rgba(188,196,165,.55)';
-      for (let i = 0; i < n; i++) {
-        const x = i * (bw + gap), bh = Math.max(2, peaks[i] * (h - 4));
-        const f = (x + bw / 2) / w;
-        ctx.fillStyle = f <= progress ? played : (hoverX >= 0 && x <= hoverX ? hover : rest);
-        ctx.fillRect(x, (h - bh) / 2, bw, bh);
+
+  /* ---------- Release stages: tracklist drives the video ---------- */
+  const embedUrl = id => 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+  const stages = [];
+  const resetStage = st => {
+    const screen = st.querySelector('.stage-screen');
+    const f = screen.querySelector('iframe');
+    if (f) f.remove();
+    st.classList.remove('is-live');
+  };
+  window.__afyStopAll = except => {
+    stages.forEach(st => { if (st !== except) resetStage(st); });
+    if (except && window.__afyCloseDock) window.__afyCloseDock();
+  };
+  document.querySelectorAll('.st-tracks').forEach(list => {
+    const st = document.getElementById(list.dataset.stage);
+    if (!st) return;
+    stages.push(st);
+    const screen = st.querySelector('.stage-screen');
+    const num = st.querySelector('.st-num'), title = st.querySelector('.st-title'), sub = st.querySelector('.st-sub');
+    const now = st.querySelector('.stage-now span'), yt = st.querySelector('.stage-yt'), play = st.querySelector('.st-play');
+    const tracks = [...list.querySelectorAll('.st-track')];
+    let current = 0;
+    const select = (i, autoplay) => {
+      current = i;
+      const t = tracks[i];
+      tracks.forEach(x => x.toggleAttribute('aria-current', x === t));
+      if (t.hasAttribute('aria-current')) t.setAttribute('aria-current', 'true');
+      const n = String(i + 1).padStart(2, '0');
+      num.textContent = n; title.textContent = t.dataset.title; sub.textContent = t.dataset.sub || '';
+      now.textContent = n + ' / ' + t.dataset.title.toUpperCase();
+      yt.href = 'https://www.youtube.com/watch?v=' + t.dataset.yt;
+      play.setAttribute('aria-label', 'Play ' + t.dataset.title);
+      if (!autoplay) return;
+      window.__afyStopAll(st);
+      let f = screen.querySelector('iframe');
+      if (!f) {
+        f = document.createElement('iframe');
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        screen.appendChild(f);
       }
+      f.title = t.dataset.title + ' — ' + (st.dataset.label || 'video');
+      f.src = embedUrl(t.dataset.yt);
+      st.classList.add('is-live');
+      const r = st.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > innerHeight) st.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     };
-    const ensure = () => {
-      if (audio) return audio;
-      audio = new Audio(box.dataset.src);
-      audio.preload = 'auto';
-      audio.addEventListener('timeupdate', () => {
-        cur.textContent = fmt(audio.currentTime);
-        wave.setAttribute('aria-valuenow', Math.floor(audio.currentTime));
-        wave.setAttribute('aria-valuetext', fmt(audio.currentTime) + ' of ' + fmt(audio.duration || total));
-        draw();
-      });
-      audio.addEventListener('play', () => {
-        players.forEach(p => { if (p !== audio && !p.paused) p.pause(); });
-        box.classList.add('is-playing'); btn.setAttribute('aria-label', 'Pause ' + box.dataset.title);
-        if ('mediaSession' in navigator) {
-          try {
-            navigator.mediaSession.metadata = new MediaMetadata({ title: box.dataset.title, artist: box.dataset.artist, album: box.dataset.album || '',
-              artwork: box.dataset.art ? [{ src: new URL(box.dataset.art, location.href).href, sizes: '512x512', type: 'image/jpeg' }] : [] });
-            navigator.mediaSession.setActionHandler('play', () => audio.play());
-            navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-            navigator.mediaSession.setActionHandler('seekto', d => { audio.currentTime = d.seekTime; });
-          } catch (_) {}
-        }
-      });
-      audio.addEventListener('pause', () => { box.classList.remove('is-playing'); btn.setAttribute('aria-label', 'Play ' + box.dataset.title); });
-      audio.addEventListener('ended', () => { audio.currentTime = 0; draw(); });
-      players.push(audio);
-      return audio;
-    };
-    btn.addEventListener('click', () => { const a = ensure(); a.paused ? a.play() : a.pause(); });
-    const seekTo = clientX => {
-      const r = wave.getBoundingClientRect(), f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-      const a = ensure();
-      const go = () => { a.currentTime = f * (a.duration || total); draw(); };
-      a.readyState >= 1 ? go() : a.addEventListener('loadedmetadata', go, { once: true });
-      if (a.paused) a.play();
-    };
-    wave.addEventListener('click', e => seekTo(e.clientX));
-    wave.addEventListener('pointermove', e => { hoverX = e.clientX - wave.getBoundingClientRect().left; draw(); });
-    wave.addEventListener('pointerleave', () => { hoverX = -1; draw(); });
-    wave.addEventListener('keydown', e => {
-      const a = ensure(), d = a.duration || total;
-      if (e.key === 'ArrowRight') { a.currentTime = Math.min(d, a.currentTime + 5); e.preventDefault(); }
-      else if (e.key === 'ArrowLeft') { a.currentTime = Math.max(0, a.currentTime - 5); e.preventDefault(); }
-      else if (e.key === 'Home') { a.currentTime = 0; e.preventDefault(); }
-      else if (e.key === ' ' || e.key === 'Enter') { a.paused ? a.play() : a.pause(); e.preventDefault(); }
-      draw();
-    });
-    addEventListener('resize', draw);
-    if ('ResizeObserver' in window) new ResizeObserver(draw).observe(wave);
-    draw();
+    tracks.forEach((t, i) => t.addEventListener('click', () => select(i, true)));
+    play.addEventListener('click', () => select(current, true));
   });
 
   /* ---------- Mini player ---------- */
@@ -418,6 +369,7 @@
       titleEl.textContent = v.dataset.title || '';
       requestAnimationFrame(() => dock.classList.add('is-open'));
       mark();
+      if (window.__afyStopAll) window.__afyStopAll(null);
     };
     const close = () => {
       if (!dock) return;
@@ -425,6 +377,7 @@
       current = -1; mark();
       setTimeout(() => { if (current < 0) dock.querySelector('.pro-dock__video').innerHTML = ''; }, 500);
     };
+    window.__afyCloseDock = () => close();
     addEventListener('keydown', e => { if (e.key === 'Escape' && dock?.classList.contains('is-open')) close(); });
     /* Capture before the inline player so cards open the dock instead */
     addEventListener('click', e => {
