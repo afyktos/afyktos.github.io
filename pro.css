@@ -616,3 +616,4 @@ html.pro-scrolled .site-header{background:#080807!important;-webkit-backdrop-fil
 .pp-desc{font-size:clamp(15px,1.1vw,17px)!important}
 .pp-gallery{max-width:1200px!important}
 @media (max-width:1023px){.pp-cover{justify-self:center;max-width:460px}}
+.pp-meta>div{grid-template-columns:minmax(0,34%) minmax(0,1fr)!important}
