@@ -986,7 +986,13 @@ body .hero .services a{white-space:nowrap}@media (min-width:768px) and (max-widt
   .stage.has-vinyl.is-live .vinyl{transform:translateX(clamp(44px,7.6vw,118px)) scale(.94)}
   .stage.has-vinyl.is-live .vinyl-disc{animation-play-state:running}
 }
-@media (max-width:1023px){.stage .vinyl{display:none}}
+@media (min-width:768px) and (max-width:1023px){.stage .vinyl{display:none}}
+@media (max-width:767px){
+  .release-section .release-layout{column-gap:30px!important}
+  .stage .vinyl{transform:scale(.92)}
+  .stage.has-vinyl.is-live .vinyl{transform:translateX(17%) scale(.92)}
+  .stage.has-vinyl.is-live .vinyl-disc{animation-play-state:running}
+}
 @media (prefers-reduced-motion:reduce){.vinyl,.project-image.has-vinyl>img{transition:none!important}.vinyl-disc{animation:none!important}}
 .project:hover .project-image.has-vinyl{background:radial-gradient(circle at 70% 50%,#262422,#121211 70%)}
 
