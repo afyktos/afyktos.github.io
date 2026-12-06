@@ -279,7 +279,7 @@ a:focus-visible,button:focus-visible,.project:focus-visible{outline:2px solid va
 }
 
 /* Identity images: less tall */
-.omni-grid img{max-height:560px;object-fit:contain}
+.omni-grid img{object-fit:cover!important;max-height:none!important}
 
 /* Release covers get the same tilt + glare as the art covers */
 .myrex-cover-link,.flip-card{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--pro-ease)}
@@ -586,3 +586,25 @@ html.pro-scrolled .site-header{background:#080807!important;-webkit-backdrop-fil
   .cross-imgs img{width:96px}
 }
 @media (max-width:980px){.site-header nav .nav-switch,.site-header nav .nav-switch+.nav-shop{width:200px!important;min-width:0!important;justify-content:space-between}}
+
+/* Identity: images fill their square, no black frame */
+.omni-logo-stage,.omni-apparel{background:transparent!important;overflow:hidden}
+
+/* Footer icons */
+.contact-footer a,.site-footer a,.pp-footer a{display:inline-flex!important;align-items:center;gap:8px}
+.ico{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--pro-ease)}
+.ico .f{fill:currentColor;stroke:none}
+.contact-footer a:hover .ico,.site-footer a:hover .ico,.pp-footer a:hover .ico{transform:translateY(-2px)}
+.contact-footer div{gap:22px!important}
+/* Home logo click: screen-print misregistration (no colour change, no sound) */
+.landing-logo .logo-ring{display:none!important}
+.landing-logo .logo-ink{opacity:0;mix-blend-mode:screen}
+.landing-logo .logo-ink.ink-a{background:#bcc4a5}
+.landing-logo .logo-ink.ink-b{background:#c9322d}
+.landing-logo.is-print .logo-ink.ink-a{animation:pro-print-a .75s cubic-bezier(.2,.8,.2,1) both}
+.landing-logo.is-print .logo-ink.ink-b{animation:pro-print-b .75s cubic-bezier(.2,.8,.2,1) both}
+.landing-logo.is-print .main-logo{animation:pro-print-k .75s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pro-print-a{0%{opacity:0;transform:none}12%{opacity:1;transform:translate(-9px,4px)}55%{opacity:.9;transform:translate(3px,-1px)}100%{opacity:0;transform:none}}
+@keyframes pro-print-b{0%{opacity:0;transform:none}12%{opacity:1;transform:translate(8px,-5px)}55%{opacity:.9;transform:translate(-2px,1px)}100%{opacity:0;transform:none}}
+@keyframes pro-print-k{0%{transform:translate(-50%,-50%)}12%{transform:translate(-50%,-50%) scale(.97)}55%{transform:translate(-50%,-50%) scale(1.01)}100%{transform:translate(-50%,-50%)}}
+.landing-logo.is-pulse .landing-logo-inner{animation:none!important}

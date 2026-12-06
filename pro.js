@@ -122,48 +122,13 @@
     size(); addEventListener('resize', size); img.addEventListener('load', size);
     logo.setAttribute('role', 'button');
     logo.setAttribute('tabindex', '0');
-    logo.setAttribute('aria-label', 'Afyktos logo — change colour');
-    const inks = ['#bcc4a5', '#c9322d', '#7d8cff', '#d4ad55', null];
-    const heading = document.querySelector('.landing-heading');
-    let n = -1;
-    /* A short 808-style hit, tuned differently for each colour */
-    let ac;
-    const hit = step => {
-      try {
-        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-        if (ac.state === 'suspended') ac.resume();
-        const t = ac.currentTime;
-        const notes = [55, 49, 61.7, 65.4, 41.2];
-        const f = notes[step % notes.length];
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(f * 3.2, t);
-        o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.55, t + 0.005);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
-        const sh = ac.createWaveShaper(), curve = new Float32Array(256);
-        for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(2.2 * x); }
-        sh.curve = curve;
-        o.connect(sh).connect(g).connect(ac.destination);
-        o.start(t); o.stop(t + 0.75);
-        const len = Math.floor(ac.sampleRate * 0.03), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-        const n = ac.createBufferSource(), ng = ac.createGain(), hp = ac.createBiquadFilter();
-        hp.type = 'highpass'; hp.frequency.value = 2500; ng.gain.value = 0.12;
-        n.buffer = buf; n.connect(hp).connect(ng).connect(ac.destination); n.start(t);
-      } catch (_) { /* audio not available */ }
-    };
+    logo.setAttribute('aria-label', 'Afyktos logo');
+    /* Click: a screen-print misregistration — two ink passes slip and snap back into place */
+    const inkB = ink.cloneNode(); inkB.classList.add('ink-b'); ink.classList.add('ink-a'); inner.appendChild(inkB);
     const change = () => {
-      n = (n + 1) % inks.length;
-      const c = inks[n];
-      if (c) { logo.style.setProperty('--ink', c); logo.classList.add('is-inked'); }
-      else { logo.classList.remove('is-inked'); logo.style.removeProperty('--ink'); }
-      if (heading) heading.style.setProperty('color', c || '', c ? 'important' : '');
-      root.style.setProperty('--pro-accent', c || '#bcc4a5');
-      logo.classList.remove('is-pulse'); void logo.offsetWidth; logo.classList.add('is-pulse');
-      hit(n);
+      logo.classList.remove('is-print'); void logo.offsetWidth; logo.classList.add('is-print');
     };
+    logo.addEventListener('animationend', e => { if (e.animationName === 'pro-print-a') logo.classList.remove('is-print'); });
     logo.addEventListener('click', change);
     logo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); change(); } });
     if (finePointer && !reduce) {
