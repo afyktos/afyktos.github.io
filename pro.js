@@ -73,16 +73,8 @@
     });
   }
 
-  /* ---------- Pointer light (hero + home) ---------- */
+  /* ---------- Pointer effects (mouse only) ---------- */
   if (finePointer && !reduce) {
-    const hero = document.querySelector('.hero') || document.querySelector('.landing-shell');
-    if (hero) {
-      hero.addEventListener('pointermove', e => {
-        const r = hero.getBoundingClientRect();
-        hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-        hero.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
-      });
-    }
     document.querySelectorAll('.choice').forEach(c => {
       c.addEventListener('pointermove', e => {
         const r = c.getBoundingClientRect();
@@ -183,6 +175,25 @@
       logo.addEventListener('pointerleave', () => { logo.style.setProperty('--lrx', '0deg'); logo.style.setProperty('--lry', '0deg'); });
     }
   }
+
+
+  /* ---------- Home doors: flip through the artwork ---------- */
+  document.querySelectorAll('.door').forEach((door, di) => {
+    const imgs = [...door.querySelectorAll('.door-frames img')];
+    if (imgs.length < 2) return;
+    let i = 0, timer = null;
+    const step = () => { imgs[i].classList.remove('is-on'); i = (i + 1) % imgs.length; imgs[i].classList.add('is-on'); };
+    const start = ms => { if (!timer && !reduce) timer = setInterval(step, ms); };
+    const stop = () => { clearInterval(timer); timer = null; };
+    if (finePointer) {
+      door.addEventListener('pointerenter', () => { step(); start(650); });
+      door.addEventListener('pointerleave', stop);
+      door.addEventListener('focus', () => start(650));
+      door.addEventListener('blur', stop);
+    } else if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? setTimeout(() => start(1600), di * 800) : stop()), { threshold: 0.4 }).observe(door);
+    }
+  });
 
   /* ---------- Tilt on release covers (mouse only) ---------- */
   if (finePointer && !reduce && page !== 'home') {

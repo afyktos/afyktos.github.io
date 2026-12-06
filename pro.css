@@ -507,3 +507,16 @@ html.pro-js .pp-head>*:nth-child(5){animation-delay:.24s}
 .st-track[aria-current] .st-n::before{content:"▶ ";}
 .st-track[aria-current] strong{color:var(--pro-accent)}
 .st-track[aria-current]{background:rgba(188,196,165,.06)}
+
+/* ==========================================================================
+   Pass 4 — print-like surfaces: no glows, no glass, no pointer light
+   ========================================================================== */
+body .hero{background:#0a0a09!important}
+body .hero::before{display:none!important}
+body .hero h1{text-shadow:none!important}
+.pc-card,.physical-card,.landing-beatstars{background:#0d0d0c!important;box-shadow:none!important}
+.pc-card:hover,.physical-card:hover{transform:none!important;box-shadow:none!important;border-color:rgba(241,240,233,.34)!important}
+.pro-dock{background:#0a0a09!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.pro-scrolled .site-header{background:#080807!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.pp-hero{background:none!important}
+.wave-player{display:none!important}
