@@ -103,6 +103,53 @@
   }
 
 
+  /* ---------- Home: a moving wall of the records behind everything ---------- */
+  if (page === 'home') {
+    const shell = document.querySelector('.landing-shell');
+    const covers = ['music/assets/myrex-cover-480.webp', 'art/assets/rocamerikkka/adeb134ed-480.webp', 'music/assets/digi-front-480.webp', 'art/assets/mantequilla/adeb134ed-480.webp', 'art/assets/blaq-cinema/adeb134ed-480.webp', 'art/assets/locked-door/adeb134ed-480.webp', 'art/assets/introspection/a223bb5ca-480.webp', 'art/assets/gawd-gawd/a91126e40-480.webp', 'art/assets/kingpen/adeb134ed-480.webp', 'music/assets/digi-back-480.webp', 'art/assets/snowbound-fiction/adeb134ed-480.webp', 'art/assets/twilight-zone/adeb134ed-480.webp', 'art/assets/rap-manifesto/adeb134ed-480.webp'];
+    const start = () => {
+      if (!shell || shell.querySelector('.cover-wall')) return;
+      const wall = document.createElement('div');
+      wall.className = 'cover-wall'; wall.setAttribute('aria-hidden', 'true');
+      const plane = document.createElement('div'); plane.className = 'cw-plane';
+      const cell = innerWidth <= 760 ? 132 : 232, rows = Math.min(10, Math.ceil(Math.hypot(innerWidth, innerHeight) * 1.1 / cell) + 1);
+      for (let r = 0; r < rows; r++) {
+        const row = document.createElement('div'); row.className = 'cw-row';
+        const seq = covers.map((_, k) => covers[(k * (r % 2 ? 5 : 3) + r * 4) % covers.length]);
+        row.innerHTML = seq.concat(seq).map(src => '<img src="' + src + '" alt="" width="480" height="480" decoding="async">').join('');
+        plane.appendChild(row);
+      }
+      wall.appendChild(plane);
+      shell.prepend(wall);
+      requestAnimationFrame(() => setTimeout(() => wall.classList.add('is-on'), 60));
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let raf = 0;
+        addEventListener('pointermove', e => {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            wall.style.setProperty('--wx', ((e.clientX / innerWidth - .5) * -2).toFixed(3));
+            wall.style.setProperty('--wy', ((e.clientY / innerHeight - .5) * -2).toFixed(3));
+          });
+        });
+      }
+    };
+    if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
+  }
+
+  /* ---------- Hero record stack: follows the mouse ---------- */
+  const stack = document.querySelector('[data-stack]');
+  if (stack && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const hero = stack.closest('.hero') || document.body;
+    let raf = 0;
+    hero.addEventListener('pointermove', e => {
+      const r = hero.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width - .5) * 2, y = ((e.clientY - r.top) / r.height - .5) * 2;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { stack.style.setProperty('--px', x.toFixed(3)); stack.style.setProperty('--py', y.toFixed(3)); });
+    });
+    hero.addEventListener('pointerleave', () => { stack.style.setProperty('--px', 0); stack.style.setProperty('--py', 0); });
+  }
+
   /* ---------- Home logo: drop-in, tilt, print effect on click ---------- */
   const logo = document.querySelector('.landing-logo');
   if (logo) {
@@ -341,34 +388,47 @@
   /* ---------- One pop-up player for every video on the music page ---------- */
   if (page === 'music') {
     let dock, titleEl, labelEl, queue = [], pos = -1, onChange = null;
+    const phone = matchMedia('(max-width: 767px)');
+    const ico = {
+      prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5 9 12l10 7z"/></svg>',
+      next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M5 5l10 7-10 7z"/></svg>',
+      size: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9h18"/></svg>',
+      close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+    };
+    let sizeBtn;
+    const sizeLabel = () => {
+      if (!sizeBtn) return;
+      const t = phone.matches ? (dock.classList.contains('is-big') ? 'Smaller' : 'Bigger') : (dock.classList.contains('is-min') ? 'Show video' : 'Hide video');
+      sizeBtn.querySelector('span').textContent = t; sizeBtn.setAttribute('aria-label', t);
+    };
     const build = () => {
       dock = document.createElement('aside');
       dock.className = 'pro-dock';
       dock.setAttribute('aria-label', 'Now playing');
       dock.innerHTML =
-        '<div class="pro-dock__video"></div>' +
-        '<div class="pro-dock__bar"><span class="pro-dock__eq" aria-hidden="true"></span>' +
-        '<span class="pro-dock__meta"><span class="pro-dock__label">Now playing</span><span class="pro-dock__title" aria-live="polite"></span></span>' +
-        '<button type="button" data-act="prev" aria-label="Previous">&#8592;</button>' +
-        '<button type="button" data-act="next" aria-label="Next">&#8594;</button>' +
-        '<button type="button" data-act="min" aria-label="Hide video" aria-pressed="false">&#8212;</button>' +
-        '<button type="button" data-act="close" aria-label="Close player">&#215;</button></div>';
+        '<div class="pro-dock__top"><div class="pro-dock__video"></div>' +
+        '<span class="pro-dock__meta"><span class="pro-dock__label"><i class="pro-dock__eq" aria-hidden="true"></i><span class="pro-dock__lt"></span></span><span class="pro-dock__title" aria-live="polite"></span><span class="pro-dock__count"></span></span></div>' +
+        '<div class="pro-dock__ctrl">' +
+        '<button type="button" data-act="prev" aria-label="Previous video">' + ico.prev + '<span>Prev</span></button>' +
+        '<button type="button" data-act="next" aria-label="Next video">' + ico.next + '<span>Next</span></button>' +
+        '<button type="button" data-act="size">' + ico.size + '<span></span></button>' +
+        '<button type="button" data-act="close" aria-label="Close player">' + ico.close + '<span>Close</span></button></div>';
       document.body.appendChild(dock);
       titleEl = dock.querySelector('.pro-dock__title');
-      labelEl = dock.querySelector('.pro-dock__label');
+      labelEl = dock.querySelector('.pro-dock__lt');
+      sizeBtn = dock.querySelector('[data-act="size"]');
+      sizeLabel();
+      phone.addEventListener?.('change', sizeLabel);
       dock.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
         const act = b.dataset.act;
         if (act === 'prev') go(pos - 1);
         if (act === 'next') go(pos + 1);
-        if (act === 'min') {
-          const min = dock.classList.toggle('is-min');
-          b.setAttribute('aria-pressed', String(min));
-          b.setAttribute('aria-label', min ? 'Show video' : 'Hide video');
-        }
+        if (act === 'size') { dock.classList.toggle(phone.matches ? 'is-big' : 'is-min'); sizeLabel(); pad(); }
         if (act === 'close') close();
       });
     };
+    const pad = () => requestAnimationFrame(() => { document.body.style.paddingBottom = dock && dock.classList.contains('is-open') && phone.matches ? (dock.offsetHeight + 16) + 'px' : ''; });
     const go = i => {
       if (!queue.length) return;
       pos = (i + queue.length) % queue.length;
@@ -384,7 +444,9 @@
       box.appendChild(f);
       titleEl.textContent = item.title || '';
       labelEl.textContent = item.label || 'Now playing';
-      requestAnimationFrame(() => dock.classList.add('is-open'));
+      dock.querySelector('.pro-dock__count').textContent = String(pos + 1).padStart(2, '0') + ' / ' + String(queue.length).padStart(2, '0');
+      dock.classList.toggle('is-single', queue.length < 2);
+      requestAnimationFrame(() => { dock.classList.add('is-open'); pad(); });
       if (onChange) onChange(pos, item);
     };
     const open = (items, i, cb) => {
@@ -394,6 +456,7 @@
     const close = () => {
       if (!dock) return;
       dock.classList.remove('is-open');
+      pad();
       if (onChange) onChange(-1, null);
       pos = -1; onChange = null;
       setTimeout(() => { if (pos < 0) dock.querySelector('.pro-dock__video').innerHTML = ''; }, 500);
@@ -401,7 +464,7 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && dock?.classList.contains('is-open')) close(); });
 
     /* Video cards (collaborations + remixes) */
-    const cardQueue = () => [...document.querySelectorAll('.pc-video[data-yt]')].map(v => ({ yt: v.dataset.yt, title: v.dataset.title, el: v }));
+    const cardQueue = () => [...document.querySelectorAll('.pc-video[data-yt]')].map(v => ({ yt: v.dataset.yt, title: v.dataset.title, label: v.closest('#remixes') ? 'Remixes' : 'Collaborations', el: v }));
     const markCards = (p, item) => document.querySelectorAll('.pc-card').forEach(c => c.classList.toggle('is-playing', !!item && c.contains(item.el)));
     addEventListener('click', e => {
       const btn = e.target.closest('.pc-play');
@@ -432,5 +495,58 @@
       tracks.forEach((t, i) => t.addEventListener('click', () => { sel = i; show(i); open(items, i, sync); }));
       st.querySelector('.st-play').addEventListener('click', () => open(items, sel, sync));
     });
+  }
+
+  /* ---------- Project pages: full-screen viewer for the cover and gallery ---------- */
+  if (page === 'project') {
+    const shots = [...document.querySelectorAll('.pp-cover, .pp-shot')].filter(f => f.querySelector('img'));
+    if (shots.length) {
+      const title = (document.querySelector('.pp-head h1') || {}).textContent || '';
+      const lb = document.createElement('div');
+      lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', title + ' images');
+      lb.innerHTML = '<div class="lb-top"><span class="lb-count"><b>01</b> / ' + String(shots.length).padStart(2, '0') + '</span><span class="lb-title"></span><button type="button" class="lb-close" aria-label="Close">CLOSE <span aria-hidden="true">✕</span></button></div>' +
+        '<div class="lb-stage"><img class="lb-img" alt=""><button type="button" class="lb-nav lb-prev" aria-label="Previous image">←</button><button type="button" class="lb-nav lb-next" aria-label="Next image">→</button></div>' +
+        '<div class="lb-bot"><span class="lb-dots">' + shots.map(() => '<i></i>').join('') + '</span></div>';
+      document.body.appendChild(lb);
+      const img = lb.querySelector('.lb-img'), count = lb.querySelector('.lb-count b'), dots = [...lb.querySelectorAll('.lb-dots i')];
+      lb.querySelector('.lb-title').textContent = title;
+      let cur = 0, last = null;
+      const full = f => { const im = f.querySelector('img'); const ss = im.getAttribute('srcset'); if (ss) { const c = ss.split(',').map(x => x.trim().split(/\s+/)); return new URL(c[c.length - 1][0], location.href).href; } return im.currentSrc || im.src; };
+      const show = i => {
+        cur = (i + shots.length) % shots.length;
+        const f = shots[cur], src = full(f), im = f.querySelector('img');
+        lb.classList.add('is-swap');
+        const pre = new Image(); pre.onload = pre.onerror = () => { img.src = src; img.alt = im.alt; img.classList.toggle('is-mock', f.classList.contains('is-mock')); lb.classList.remove('is-swap'); };
+        pre.src = src;
+        count.textContent = String(cur + 1).padStart(2, '0');
+        dots.forEach((d, k) => d.classList.toggle('on', k === cur));
+        [-1, 1].forEach(d => { const n = new Image(); n.src = full(shots[(cur + d + shots.length) % shots.length]); });
+      };
+      const openLb = i => { last = document.activeElement; show(i); lb.classList.add('is-open'); document.documentElement.classList.add('lb-lock'); lb.querySelector('.lb-close').focus({ preventScroll: true }); };
+      const close = () => { lb.classList.remove('is-open'); document.documentElement.classList.remove('lb-lock'); if (last) last.focus({ preventScroll: true }); };
+      shots.forEach((f, i) => {
+        f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', 'View image ' + (i + 1) + ' of ' + shots.length + ' full screen');
+        f.addEventListener('click', () => openLb(i));
+        f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(i); } });
+      });
+      lb.querySelector('.lb-close').addEventListener('click', close);
+      lb.querySelector('.lb-prev').addEventListener('click', () => show(cur - 1));
+      lb.querySelector('.lb-next').addEventListener('click', () => show(cur + 1));
+      lb.querySelector('.lb-stage').addEventListener('click', e => { if (e.target.classList.contains('lb-stage')) close(); });
+      document.addEventListener('keydown', e => {
+        if (!lb.classList.contains('is-open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowRight') show(cur + 1);
+        else if (e.key === 'ArrowLeft') show(cur - 1);
+        else if (e.key === 'Tab') { const b = [...lb.querySelectorAll('button')]; const k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); }
+      });
+      let x0 = null, y0 = 0;
+      lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      lb.addEventListener('touchend', e => {
+        if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1));
+        else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) close();
+      });
+    }
   }
 })();
