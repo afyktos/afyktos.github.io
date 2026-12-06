@@ -1022,3 +1022,20 @@ html::view-transition{background:#c9322d}
 .stage-screen{cursor:pointer}
 .site-header nav .nav-switch .nav-switch-k{color:#0b0b0a!important;opacity:1}.site-header nav .nav-switch:hover .nav-switch-k{color:var(--pro-accent)!important}
 .site-header nav a.nav-beatstars{color:#f1f0e9!important;border-color:#e0453a!important}.site-header nav a.nav-beatstars:hover{background:#e0453a!important;color:#fff!important;border-color:#e0453a!important}
+/* Inquiry form: compact */
+.inquiry{gap:12px!important}
+.inquiry .inquiry-group legend{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+.inquiry fieldset{gap:8px!important}
+.inquiry .inquiry-types legend{margin-bottom:6px!important}
+.inquiry .chips{gap:6px!important}
+.inquiry .chip span{min-height:36px!important}
+.inquiry .inquiry-row{gap:8px!important}
+.inquiry .field{padding:7px 12px 2px!important}
+.inquiry .field>span{font-size:11px!important;line-height:1.4!important}
+.inquiry .field input,.inquiry .field textarea,.inquiry .field select{padding:3px 0 7px!important;font-size:15px!important}
+.inquiry .field textarea{min-height:64px!important;height:64px;resize:vertical}
+.inquiry .field-select::after{bottom:15px}
+.inquiry-actions{gap:8px!important;margin-top:4px!important}
+.inquiry .inquiry-send{min-height:48px!important}
+@media (max-width:767px){.inquiry .chip span{min-height:42px!important}}
+.inquiry .inquiry-types legend b{display:none}
