@@ -134,7 +134,7 @@ html.pro-js body .hero .hero-topline,html.pro-js body .hero .hero-bottom{animati
 .project:hover .project-image img{transform:scale(1.035)}
 .project-caption h3{transition:color .3s}
 .project:hover .project-caption h3{color:var(--pro-accent)}
-.project-scope{display:block;margin-top:6px;font:400 11px/1.6 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,240,233,.42)}
+.project-scope{display:block;margin-top:6px;font:400 11px/1.6 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,240,233,.58)}
 .project-caption{position:relative}
 .project-caption::before{content:attr(data-index);position:absolute;right:0;top:12px;font:400 11px/1 'DM Mono',monospace;letter-spacing:.1em;color:rgba(241,240,233,.32)}
 
@@ -302,14 +302,6 @@ a:focus-visible,button:focus-visible,.project:focus-visible{outline:2px solid va
 @keyframes pro-vt-out{to{opacity:0;transform:translateY(-12px);filter:blur(4px)}}
 @keyframes pro-vt-in{from{opacity:0;transform:translateY(16px);filter:blur(4px)}}
 
-/* --- Cursor label over artwork and videos (mouse only) --- */
-.pro-cursor{position:fixed;left:0;top:0;z-index:1300;pointer-events:none;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;
-  display:grid;place-items:center;background:var(--pro-paper);color:#080807;font:500 11px/1 'DM Mono',monospace;letter-spacing:.14em;
-  transform:translate3d(var(--x,-200px),var(--y,-200px),0) scale(0);transition:transform .35s var(--pro-ease) .0s;mix-blend-mode:normal}
-.pro-cursor.is-on{transform:translate3d(var(--x),var(--y),0) scale(1)}
-html.pro-has-cursor .project,html.pro-has-cursor .pc-video,html.pro-has-cursor .flip-card,html.pro-has-cursor .myrex-cover-link{cursor:none}
-html.pro-has-cursor .pc-video .pc-play{cursor:none}
-
 /* --- Home logo: drops in, reacts, changes ink on click --- */
 .landing-logo{position:relative;display:inline-block;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
 .landing-logo .main-logo{display:block;transition:opacity .35s,filter .5s}
@@ -446,3 +438,13 @@ html.pro-js .pp-head>*:nth-child(5){animation-delay:.24s}
   .pp-pager a+a .pp-dir,.pp-pager a+a strong,.pp-pager a+a small{grid-column:1}
   .pp-pager a+a{text-align:right}
 }
+
+/* Header call-to-action: same on every page */
+.site-header nav .nav-shop{font-size:11px!important;letter-spacing:.1em!important}
+/* Section sub-header row on art covers, same as music */
+.covers-section .physical-head{margin-bottom:22px}
+/* Readable minimum for small labels set via font shorthand */
+.hero .services a,.myrex-cover-cta,.release-titleline .eyebrow,.release-titleline .year,.myrex-album-kicker,.player-heading span,.player-fallback,
+.dg-track span,.physical-head span,.physical-all,.print-copy .eyebrow,.print-open,.omni-caption,.omni-caption span,.pp-head .eyebrow,.section-heading .eyebrow{font-size:11px!important}
+.release-section .physical-head>span:last-child,.physical-showcase .physical-head>span:last-child,.covers-section .physical-head>span:last-child{font-size:11px!important}
+.physical-head>span{font-family:'DM Mono',monospace!important;letter-spacing:.12em!important;text-transform:uppercase;color:rgba(241,240,233,.6)!important}

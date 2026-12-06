@@ -184,27 +184,8 @@
     }
   }
 
-  /* ---------- Cursor label over artwork and videos ---------- */
+  /* ---------- Tilt on release covers (mouse only) ---------- */
   if (finePointer && !reduce && page !== 'home') {
-    const cur = document.createElement('div');
-    cur.className = 'pro-cursor';
-    cur.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(cur);
-    root.classList.add('pro-has-cursor');
-    const label = el => el.closest('.pc-video') ? 'PLAY'
-      : el.closest('.flip-card') ? 'FLIP'
-      : el.closest('.myrex-cover-link') ? 'PLAY'
-      : el.closest('.project') ? 'OPEN' : '';
-    addEventListener('pointermove', e => {
-      cur.style.setProperty('--x', e.clientX + 'px');
-      cur.style.setProperty('--y', e.clientY + 'px');
-      const t = label(e.target);
-      if (t) { if (cur.textContent !== t) cur.textContent = t; cur.classList.add('is-on'); }
-      else cur.classList.remove('is-on');
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => cur.classList.remove('is-on'));
-
-    /* Tilt on release covers */
     document.querySelectorAll('.myrex-cover-link, .flip-card, .pp-cover').forEach(c => {
       c.addEventListener('pointermove', e => {
         const r = c.getBoundingClientRect();
