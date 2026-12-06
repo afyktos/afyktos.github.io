@@ -103,6 +103,16 @@
   }
 
 
+  /* ---------- First visit: the intro ---------- */
+  if (document.documentElement.classList.contains('intro')) {
+    const root = document.documentElement;
+    try { localStorage.setItem('afk-intro', '1'); } catch (e) {}
+    const end = () => { root.classList.add('intro-skip'); setTimeout(() => root.classList.remove('intro', 'intro-skip'), 600); };
+    const t = setTimeout(() => root.classList.remove('intro'), 2300);
+    const skip = () => { clearTimeout(t); end(); removeEventListener('pointerdown', skip); removeEventListener('keydown', skip); };
+    addEventListener('pointerdown', skip); addEventListener('keydown', skip);
+  }
+
   /* ---------- Home: a moving wall of the records behind everything ---------- */
   if (page === 'home') {
     const shell = document.querySelector('.landing-shell');
@@ -135,6 +145,24 @@
     };
     if (document.readyState === 'complete') setTimeout(start, 350); else addEventListener('load', () => setTimeout(start, 350));
   }
+
+  /* ---------- Vinyl: slides out of the sleeve (art covers on hover, releases while playing) ---------- */
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const vinyl = src => {
+    const v = document.createElement('span'); v.className = 'vinyl'; v.setAttribute('aria-hidden', 'true');
+    v.innerHTML = '<span class="vinyl-disc"></span>';
+    v.firstChild.style.setProperty('--label', 'url("' + src + '")');
+    return v;
+  };
+  if (fine) document.querySelectorAll('.project .project-image').forEach(box => {
+    const img = box.querySelector('img'); if (!img) return;
+    const src = (img.getAttribute('srcset') || '').split(',')[0].trim().split(/\s+/)[0] || img.getAttribute('src');
+    box.prepend(vinyl(src)); box.classList.add('has-vinyl');
+  });
+  document.querySelectorAll('.stage').forEach(st => {
+    const img = st.querySelector('.stage-cover'); if (!img) return;
+    st.prepend(vinyl(img.getAttribute('src'))); st.classList.add('has-vinyl');
+  });
 
   /* ---------- Hero record stack: follows the mouse ---------- */
   const stack = document.querySelector('[data-stack]');
@@ -169,11 +197,15 @@
     size(); addEventListener('resize', size); img.addEventListener('load', size);
     logo.setAttribute('role', 'button');
     logo.setAttribute('tabindex', '0');
-    logo.setAttribute('aria-label', 'Afyktos logo');
+    logo.setAttribute('aria-label', 'Afyktos logo, reload the page');
     /* Click: a screen-print misregistration — two ink passes slip and snap back into place */
     const inkB = ink.cloneNode(); inkB.classList.add('ink-b'); ink.classList.add('ink-a'); inner.appendChild(inkB);
+    let leaving = false;
     const change = () => {
+      if (leaving) return; leaving = true;
       logo.classList.remove('is-print'); void logo.offsetWidth; logo.classList.add('is-print');
+      /* after the print, the page reloads and plays the intro again */
+      setTimeout(() => { try { sessionStorage.setItem('afk-replay', '1'); } catch (e) {} location.reload(); }, 620);
     };
     logo.addEventListener('animationend', e => { if (e.animationName === 'pro-print-a') logo.classList.remove('is-print'); });
     logo.addEventListener('click', change);
@@ -423,38 +455,56 @@
       const handle = dock.querySelector('.pro-dock__meta');
       const setCorner = (top, left) => {
         dock.classList.toggle('pos-top', top); dock.classList.toggle('pos-left', left && !phone.matches);
-        try { localStorage.setItem('afk-dock', (top ? 't' : 'b') + (left ? 'l' : 'r')); } catch (e) {}
         pad();
       };
-      try { const c = localStorage.getItem('afk-dock'); if (c) setCorner(c[0] === 't', c[1] === 'l'); } catch (e) {}
-      let drag = null;
+      let drag = null, raf = 0;
+      const paint = () => {
+        raf = 0; if (!drag) return;
+        /* follow the pointer smoothly, lean into the movement */
+        drag.cx += (drag.tx - drag.cx) * .38; drag.cy += (drag.ty - drag.cy) * .38;
+        const tilt = Math.max(-7, Math.min(7, drag.vx * 1.6));
+        dock.style.transform = 'translate(' + drag.cx.toFixed(1) + 'px,' + drag.cy.toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg) scale(1.035)';
+        if (Math.abs(drag.tx - drag.cx) > .3 || Math.abs(drag.ty - drag.cy) > .3 || Math.abs(tilt) > .05) { drag.vx *= .85; raf = requestAnimationFrame(paint); }
+      };
       handle.addEventListener('pointerdown', e => {
         if (e.button !== 0 || e.target.closest('button')) return;
         const r = dock.getBoundingClientRect();
-        drag = { x: e.clientX, y: e.clientY, r, moved: false };
+        drag = { x: e.clientX, y: e.clientY, r, moved: false, tx: 0, ty: 0, cx: 0, cy: 0, vx: 0, vy: 0, lx: e.clientX, ly: e.clientY, lt: performance.now(), hist: [] };
         handle.setPointerCapture(e.pointerId);
       });
       handle.addEventListener('pointermove', e => {
         if (!drag) return;
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+        if (!drag.moved && Math.hypot(dx, dy) < 5) return;
         if (!drag.moved) { drag.moved = true; dock.classList.add('is-drag'); }
-        const nx = Math.min(Math.max(dx, -drag.r.left + 4), innerWidth - drag.r.right - 4);
-        const ny = Math.min(Math.max(dy, -drag.r.top + 4), innerHeight - drag.r.bottom - 4);
-        dock.style.transform = 'translate(' + (phone.matches ? 0 : nx) + 'px,' + ny + 'px)';
-        drag.nx = nx; drag.ny = ny;
+        const now = performance.now(), dt = Math.max(1, now - drag.lt);
+        drag.hist.push({ x: e.clientX, y: e.clientY, t: now }); if (drag.hist.length > 6) drag.hist.shift();
+        drag.vx = (e.clientX - drag.lx) / dt * 16; drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
+        /* soft edges: it resists past the screen edge instead of stopping dead */
+        const soft = (v, min, max) => v < min ? min + (v - min) * .25 : v > max ? max + (v - max) * .25 : v;
+        drag.tx = phone.matches ? 0 : soft(dx, -drag.r.left + 8, innerWidth - drag.r.right - 8);
+        drag.ty = soft(dy, -drag.r.top + 8, innerHeight - drag.r.bottom - 8);
+        if (!raf) raf = requestAnimationFrame(paint);
       });
       const drop = () => {
         if (!drag) return;
-        const d = drag; drag = null;
+        const d = drag; drag = null; cancelAnimationFrame(raf); raf = 0;
         if (!d.moved) return;
-        const cx = d.r.left + d.r.width / 2 + (d.nx || 0), cy = d.r.top + d.r.height / 2 + (d.ny || 0);
+        /* a quick flick carries it toward the corner it was thrown at */
+        const h = d.hist, a = h[0], z = h[h.length - 1];
+        const span = a && z ? Math.max(16, z.t - a.t) : 16;
+        const vx = a && z && performance.now() - z.t < 90 ? (z.x - a.x) / span : 0, vy = a && z && performance.now() - z.t < 90 ? (z.y - a.y) / span : 0;
+        const cx = d.r.left + d.r.width / 2 + d.cx + vx * 260, cy = d.r.top + d.r.height / 2 + d.cy + vy * 260;
         const before = dock.getBoundingClientRect();
         dock.classList.remove('is-drag'); dock.style.transition = 'none'; dock.style.transform = '';
         setCorner(cy < innerHeight / 2, cx < innerWidth / 2);
         const after = dock.getBoundingClientRect();
-        dock.style.transform = 'translate(' + (before.left - after.left) + 'px,' + (before.top - after.top) + 'px)';
-        requestAnimationFrame(() => requestAnimationFrame(() => { dock.style.transition = ''; dock.style.transform = ''; }));
+        dock.style.transform = 'translate(' + (before.left - after.left) + 'px,' + (before.top - after.top) + 'px) scale(1.035)';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          dock.style.transition = 'transform .75s cubic-bezier(.18,1.35,.35,1)';
+          dock.style.transform = '';
+          setTimeout(() => { dock.style.transition = ''; }, 800);
+        }));
       };
       handle.addEventListener('pointerup', drop);
       handle.addEventListener('pointercancel', drop);

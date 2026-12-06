@@ -960,3 +960,62 @@ body .hero .services a{white-space:nowrap}@media (min-width:768px) and (max-widt
 .pro-dock.pos-top:not(.is-open){transform:translateY(calc(-100% - 140px))}
 @media (max-width:767px){.pro-dock.pos-top{top:80px!important;bottom:auto!important}}
 .pro-dock__label{padding-right:22px}
+
+/* ===== Vinyl out of the sleeve ===== */
+.vinyl{position:absolute;left:0;top:0;width:100%;aspect-ratio:1/1;z-index:0;pointer-events:none;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 6%,rgba(255,255,255,.16) 12%,transparent 19% 50%,rgba(255,255,255,.11) 61%,transparent 68%);pointer-events:none}
+.vinyl-disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0a0a0a 0 1.6%,transparent 1.7%),repeating-radial-gradient(circle,#151515 0 1.5px,#262626 1.5px 3px);box-shadow:0 20px 50px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 0 6px #111;animation:vinyl-spin 1.8s linear infinite;animation-play-state:paused}
+.vinyl-disc::before{content:"";position:absolute;inset:32%;border-radius:50%;background:var(--label) center/cover,#222;box-shadow:0 0 0 2px #0c0c0c}
+.vinyl-disc::after{content:"";position:absolute;left:50%;top:50%;width:3.2%;height:3.2%;margin:-1.6% 0 0 -1.6%;border-radius:50%;background:#050505;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+@keyframes vinyl-spin{to{transform:rotate(360deg)}}
+/* Art covers: the sleeve slides left, the record slides right */
+.project-image.has-vinyl{background:#0d0d0c}
+.project-image.has-vinyl>img{position:relative;z-index:1;transition:transform .9s cubic-bezier(.2,.8,.2,1),box-shadow .6s!important}
+.project-image.has-vinyl .vinyl{transform:scale(.8)}
+.project:hover .project-image.has-vinyl>img,.project:focus-visible .project-image.has-vinyl>img{transform:translateX(-13%) scale(.8)!important;box-shadow:14px 0 30px -8px rgba(0,0,0,.9)}
+.project:hover .project-image.has-vinyl .vinyl,.project:focus-visible .project-image.has-vinyl .vinyl{transform:translateX(17%) scale(.8)}
+.project:hover .vinyl-disc,.project:focus-visible .vinyl-disc{animation-play-state:running}
+.project-image.has-vinyl .hover-label{z-index:2}
+/* Releases: the record comes out while it plays */
+.stage.has-vinyl{position:relative}
+.stage.has-vinyl>.stage-screen{z-index:1}
+.stage.has-vinyl>.stage-bar{position:relative;z-index:1}
+.stage .vinyl{transform:scale(.94)}
+@media (min-width:1024px){
+  .stage.has-vinyl:hover .vinyl{transform:translateX(clamp(18px,2.2vw,34px)) scale(.94)}
+  .stage.has-vinyl.is-live .vinyl{transform:translateX(clamp(44px,7.6vw,118px)) scale(.94)}
+  .stage.has-vinyl.is-live .vinyl-disc{animation-play-state:running}
+}
+@media (max-width:1023px){.stage .vinyl{display:none}}
+@media (prefers-reduced-motion:reduce){.vinyl,.project-image.has-vinyl>img{transition:none!important}.vinyl-disc{animation:none!important}}
+.project:hover .project-image.has-vinyl{background:radial-gradient(circle at 70% 50%,#262422,#121211 70%)}
+
+/* ===== First-visit intro (home) ===== */
+html.intro::before{content:"KAVALA, GR — EST. 2014";position:fixed;inset:0;z-index:5000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:42px;box-sizing:border-box;background:linear-gradient(#e0453a,#e0453a) 50% calc(50% + 92px)/0 2px no-repeat,#050505;color:rgba(241,240,233,.45);font:400 11px/1 'DM Mono',monospace;letter-spacing:.24em;animation:intro-curtain 2.1s cubic-bezier(.76,0,.24,1) forwards,intro-line 1.1s .25s cubic-bezier(.2,.8,.2,1) forwards}
+html.intro::after{content:"";position:fixed;left:50%;top:50%;z-index:5001;width:min(420px,72vw);aspect-ratio:869/359;transform:translate(-50%,-50%);background:url(assets/l.webp) 50% 50%/138% auto no-repeat;pointer-events:none;animation:intro-stamp 2.1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes intro-stamp{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(1.35);filter:blur(10px) drop-shadow(-14px 8px 0 #e0453a) drop-shadow(12px -8px 0 #8a1d16)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(.98);filter:blur(0) drop-shadow(-6px 3px 0 #e0453a) drop-shadow(5px -3px 0 #8a1d16)}
+  34%{transform:translate(-50%,-50%) scale(1);filter:blur(0) drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16)}
+  62%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:none}
+  82%,100%{opacity:0;transform:translate(-50%,calc(-50% - 60px)) scale(.92);filter:none}
+}
+@keyframes intro-curtain{0%,62%{transform:none}100%{transform:translateY(-100%)}}
+@keyframes intro-line{to{background-size:min(220px,46vw) 2px,auto}}
+html.intro.intro-skip::before,html.intro.intro-skip::after{animation:none;transition:opacity .5s;opacity:0}
+html.intro body{overflow:hidden}
+html.intro.pro-js .landing-center>.landing-logo{animation-delay:1.45s!important}
+html.intro.pro-js .landing-center>*{animation-delay:1.55s}
+html.intro.pro-js .landing-center>*:nth-child(3){animation-delay:1.63s}
+html.intro.pro-js .landing-center>*:nth-child(4){animation-delay:1.71s}
+html.intro.pro-js .landing-center>*:nth-child(5){animation-delay:1.79s}
+
+/* ===== Page transitions (browsers that support cross-page view transitions) ===== */
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.7s}
+::view-transition-old(root){animation:vt-out .55s cubic-bezier(.76,0,.24,1) both}
+::view-transition-new(root){animation:vt-in .7s cubic-bezier(.76,0,.24,1) both}
+@keyframes vt-out{to{transform:translateY(-6%) scale(.97);opacity:.25;filter:brightness(.35)}}
+@keyframes vt-in{from{clip-path:inset(100% 0 0 0);transform:translateY(8%)}to{clip-path:inset(0 0 0 0);transform:none}}
+html::view-transition{background:#c9322d}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
