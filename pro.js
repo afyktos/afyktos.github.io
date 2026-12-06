@@ -175,7 +175,7 @@
       const subject = `${type} inquiry — ${get('name')}`;
       const mailto = () => {
         const body = [`Type: ${type}`, `Name: ${get('name')}`, `Email: ${get('email')}`,
-          get('budget') && `Budget: ${get('budget')}`, get('deadline') && `Deadline: ${get('deadline')}`, '', get('message')]
+          get('budget') && `Budget: ${get('budget')}`, get('deadline') && `Timeline: ${get('deadline')}`, '', get('message')]
           .filter(x => x !== false && x !== undefined).join('\n');
         location.href = `mailto:afyktos@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       };
@@ -190,7 +190,7 @@
           access_key: get('access_key'), subject: subject, from_name: 'afyktos.com',
           replyto: get('email'), botcheck: false,
           Type: type, Name: get('name'), Email: get('email'),
-          Budget: get('budget') || '—', Deadline: get('deadline') || '—',
+          Budget: get('budget') || 'Not sure yet', Timeline: get('deadline') || 'Flexible',
           Project: get('message'), Page: location.pathname
         })
       }).then(r => r.json())
@@ -199,6 +199,8 @@
             form.classList.add('is-sent');
             form.reset();
             if (note) note.textContent = 'Sent. Thank you — I’ll get back to you soon.';
+            const done = form.querySelector('.inquiry-done');
+            if (done) { done.hidden = false; done.setAttribute('tabindex', '-1'); done.focus({ preventScroll: true }); form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }
           } else { throw new Error((d && d.message) || 'not sent'); }
         })
         .catch(err => {
@@ -209,6 +211,11 @@
         .finally(() => { btn.disabled = false; form.classList.remove('is-sending'); });
     });
     form.addEventListener('input', e => e.target.closest('.field')?.classList.remove('is-error'));
+    form.querySelector('.inquiry-again')?.addEventListener('click', () => {
+      form.classList.remove('is-sent'); form.querySelector('.inquiry-done').hidden = true;
+      if (note) note.textContent = 'Goes straight to my inbox. I\u2019ll get back to you ASAP.';
+      form.querySelector('[name="name"]')?.focus();
+    });
   });
 
 
@@ -284,6 +291,51 @@
       btn.textContent = all ? 'SHOW LESS −' : 'ALL ' + n + ' TRACKS +';
     });
     list.addEventListener('click', e => { const li = e.target.closest('li'); if (li && [...list.children].indexOf(li) >= 5) list.classList.add('is-all'); });
+  });
+
+
+  /* ---------- Physical editions: one at a time with arrows on phones ---------- */
+  document.querySelectorAll('.physical-showcase .physical-grid').forEach(grid => {
+    const cards = [...grid.querySelectorAll('.physical-card')];
+    if (cards.length < 2) return;
+    const nav = document.createElement('div');
+    nav.className = 'phys-nav';
+    nav.innerHTML = '<button type="button" class="phys-prev" aria-label="Previous edition">←</button><span class="phys-count" aria-live="polite"></span><button type="button" class="phys-next" aria-label="Next edition">→</button>';
+    grid.after(nav);
+    const count = nav.querySelector('.phys-count');
+    let i = 0;
+    const show = k => {
+      i = (k + cards.length) % cards.length;
+      cards.forEach((c, n) => c.classList.toggle('is-current', n === i));
+      count.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
+    };
+    nav.querySelector('.phys-prev').addEventListener('click', () => show(i - 1));
+    nav.querySelector('.phys-next').addEventListener('click', () => show(i + 1));
+    show(0);
+  });
+
+
+  /* ---------- Video cards: icons on the platform links, even rows on phones ---------- */
+  const ICONS = {
+    spotify: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" class="f"/><path d="M7 9.1c3.7-1 8-.7 11.2.9M7.6 12.2c3-.8 6.6-.5 9.3.8M8.3 15.1c2.4-.6 5.2-.4 7.4.6" class="cut"/></svg>',
+    apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5c0 1.4-1.3 2.4-2.9 2.4s-2.9-.9-2.9-2.3 1.3-2.4 2.9-2.4c.7 0 1.3.2 1.8.5V6.4l11-2.2v11.2c0 1.4-1.3 2.4-2.9 2.4s-2.9-.9-2.9-2.3 1.3-2.4 2.9-2.4c.7 0 1.3.2 1.8.5V7.2L9 8.9z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9l5.5 3-5.5 3z" class="f"/></svg>'
+  };
+  document.querySelectorAll('.pc-links a').forEach(a => {
+    const h = a.href;
+    const k = h.includes('spotify') ? 'spotify' : h.includes('apple') ? 'apple' : h.includes('youtube') ? 'youtube' : null;
+    if (!k) return;
+    a.setAttribute('aria-label', a.textContent.replace(/\s*↗\s*$/, '').trim());
+    a.innerHTML = '<span class="pc-ico">' + ICONS[k] + '</span><span class="pc-lt">' + a.innerHTML + '</span>';
+  });
+  const balance = grid => {
+    const vis = [...grid.querySelectorAll('.pc-card')].filter(c => !c.hidden);
+    vis.forEach(c => c.classList.remove('is-wide'));
+    if (vis.length % 2 === 1 && vis[0]) vis[0].classList.add('is-wide');
+  };
+  document.querySelectorAll('.pc-grid').forEach(grid => {
+    balance(grid);
+    new MutationObserver(() => balance(grid)).observe(grid, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
   });
 
   /* ---------- One pop-up player for every video on the music page ---------- */
