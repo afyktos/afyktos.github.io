@@ -244,6 +244,47 @@
 
 
 
+
+  /* ---------- Releases: fold the details away (shown open on desktop) ---------- */
+  document.querySelectorAll('.release-section .release-info').forEach((info, n) => {
+    const parts = [...info.children].filter(el => el.matches('.myrex-album-kicker, .myrex-album-title, .myrex-description, .credits'));
+    if (!parts.length) return;
+    const more = document.createElement('div');
+    more.className = 'rl-more';
+    more.id = 'rl-more-' + n;
+    parts[0].before(more);
+    parts.forEach(p => more.appendChild(p));
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rl-more-btn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', more.id);
+    btn.innerHTML = '<span>ABOUT THE RELEASE</span><b aria-hidden="true">+</b>';
+    more.before(btn);
+    btn.addEventListener('click', () => {
+      const open = more.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.querySelector('b').textContent = open ? '−' : '+';
+    });
+  });
+
+
+  /* ---------- Long tracklists: first five on phones ---------- */
+  document.querySelectorAll('.st-tracks').forEach(list => {
+    const n = list.children.length;
+    if (n <= 6) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'st-all';
+    btn.textContent = 'ALL ' + n + ' TRACKS +';
+    list.after(btn);
+    btn.addEventListener('click', () => {
+      const all = list.classList.toggle('is-all');
+      btn.textContent = all ? 'SHOW LESS −' : 'ALL ' + n + ' TRACKS +';
+    });
+    list.addEventListener('click', e => { const li = e.target.closest('li'); if (li && [...list.children].indexOf(li) >= 5) list.classList.add('is-all'); });
+  });
+
   /* ---------- One pop-up player for every video on the music page ---------- */
   if (page === 'music') {
     let dock, titleEl, labelEl, queue = [], pos = -1, onChange = null;

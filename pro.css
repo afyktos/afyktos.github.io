@@ -640,3 +640,52 @@ html.pro-scrolled .site-header{background:#080807!important;-webkit-backdrop-fil
 body .landing-shell{background:radial-gradient(ellipse at 50% 20%,rgba(241,240,233,.035),transparent 48%),#050505!important}
 body .landing-beatstars{border-color:rgba(224,69,58,.5)!important;background:rgba(224,69,58,.05)!important}
 body .landing-stream a:hover,body .landing-stream__platforms a:hover{color:#080807!important}
+
+/* ==========================================================================
+   Releases on phones: compact
+   ========================================================================== */
+.rl-more-btn{display:none}
+@media (max-width:767px){
+  .release-section .release-layout{display:grid!important;grid-template-columns:42% minmax(0,1fr)!important;column-gap:16px!important;row-gap:0!important;align-items:end!important}
+  .release-section .release-info{display:contents!important}
+  .release-section .stage-column{grid-column:1;grid-row:1;position:static!important}
+  .release-section .release-titleline{grid-column:2;grid-row:1;border:0!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px}
+  .release-section .release-titleline h3{font-size:clamp(30px,9.5vw,44px)!important;line-height:.95!important;margin:4px 0 0!important}
+  .release-section .release-titleline .year{order:3}
+  .release-section .st-list{grid-column:1/-1;order:2;margin-top:22px!important}
+  .release-section .release-links{grid-column:1/-1;order:3;margin-top:16px!important}
+  .release-section .rl-more-btn{grid-column:1/-1;order:4}
+  .release-section .rl-more{grid-column:1/-1;order:5}
+  .rl-more-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;margin-top:14px;padding:0 4px;border-top:1px solid var(--pro-line);border-bottom:1px solid var(--pro-line);font:400 11px/1 'DM Mono',monospace;letter-spacing:.16em;color:rgba(241,240,233,.8)}
+  .rl-more-btn b{font-weight:400;font-size:18px;color:var(--pro-accent)}
+  .rl-more-btn:focus-visible{outline:2px solid var(--pro-accent);outline-offset:2px}
+  .rl-more{display:none}
+  .rl-more.is-open{display:block;padding-top:14px;animation:pro-fade .4s var(--pro-ease) both}
+  /* Cover: small, the whole cover plays, a small round button in the corner */
+  .stage{max-width:none!important;border:0!important;box-shadow:none!important;background:none!important}
+  .stage-bar{display:none!important}
+  .stage .st-play{inset:0!important;left:0!important;top:0!important;transform:none!important;width:100%!important;height:100%!important;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:1!important}
+  .stage .st-play-text{display:none!important}
+  .stage .st-play::before{content:"";position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;background:rgba(241,240,233,.94);box-shadow:0 6px 18px -6px rgba(0,0,0,.8)}
+  .stage .st-play-icon{position:absolute;right:19px;bottom:18px;border-width:7px 0 7px 11px!important;color:#080807}
+  .stage.is-live .st-play::before{background:#c9322d}
+  .stage.is-live .st-play-icon{right:20px;bottom:19px;width:10px!important;height:13px!important;border:0!important;color:#fff;background:linear-gradient(90deg,currentColor 0 3px,transparent 3px 7px,currentColor 7px 10px)!important}
+  .stage:hover .stage-screen::after,.stage.is-live .stage-screen::after{background:rgba(8,8,7,0)!important}
+  /* Tracklist rows tighter */
+  .st-track{padding:9px 4px!important;grid-template-columns:30px minmax(0,1fr) auto!important}
+  .st-list-head{padding:10px 0!important}
+  /* Physical editions: one swipeable row */
+  #digi-scale>.physical-showcase{margin-top:26px!important}
+  #digi-scale>.physical-showcase .physical-grid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #digi-scale>.physical-showcase .physical-grid::-webkit-scrollbar{display:none}
+  #digi-scale>.physical-showcase .physical-card{flex:0 0 78%!important;scroll-snap-align:start;border:1px solid var(--pro-line)!important;padding:10px!important}
+  #digi-scale>.physical-showcase .physical-card img{width:78px!important}
+  #digi-scale>.physical-showcase .physical-head{flex-direction:column;align-items:flex-start;gap:4px}
+}
+.st-all{display:none}
+@media (max-width:767px){
+  .st-tracks:not(.is-all) li:nth-child(n+6){display:none}
+  .st-all{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;min-height:46px;line-height:46px;border-bottom:1px solid var(--pro-line);font:400 11px/46px 'DM Mono',monospace;letter-spacing:.16em;color:var(--pro-accent)}
+  .st-track[aria-current] .st-n::before{content:none}
+  .st-track[aria-current] .st-n{color:var(--pro-accent);font-weight:500}
+}
