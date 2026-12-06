@@ -179,20 +179,21 @@
           .filter(x => x !== false && x !== undefined).join('\n');
         location.href = `mailto:afyktos@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       };
-      if (get('_honey')) return;
+      if (form.querySelector('[name="botcheck"]')?.checked) return;
       const btn = form.querySelector('.inquiry-send');
       btn.disabled = true; form.classList.add('is-sending');
       if (note) note.textContent = 'Sending…';
-      fetch('https://formsubmit.co/ajax/afyktos@gmail.com', {
+      fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
-          _subject: subject, _template: 'table', _captcha: 'false', _replyto: get('email'),
+          access_key: get('access_key'), subject: subject, from_name: 'afyktos.com',
+          replyto: get('email'), botcheck: false,
           Type: type, Name: get('name'), Email: get('email'),
           Budget: get('budget') || '—', Deadline: get('deadline') || '—',
           Project: get('message'), Page: location.pathname
         })
-      }).then(r => r.ok ? r.json() : Promise.reject(r.status))
+      }).then(r => r.json())
         .then(d => {
           if (d && (d.success === true || d.success === 'true')) {
             form.classList.add('is-sent');
