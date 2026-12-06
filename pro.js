@@ -407,7 +407,7 @@
       dock.setAttribute('aria-label', 'Now playing');
       dock.innerHTML =
         '<div class="pro-dock__top"><div class="pro-dock__video"></div>' +
-        '<span class="pro-dock__meta"><span class="pro-dock__label"><i class="pro-dock__eq" aria-hidden="true"></i><span class="pro-dock__lt"></span></span><span class="pro-dock__title" aria-live="polite"></span><span class="pro-dock__count"></span></span></div>' +
+        '<span class="pro-dock__meta"><span class="pro-dock__label"><i class="pro-dock__eq" aria-hidden="true"></i><span class="pro-dock__lt"></span></span><span class="pro-dock__title" aria-live="polite"></span><span class="pro-dock__count"></span><i class="pro-dock__grip" aria-hidden="true" title="Drag to move"></i></span></div>' +
         '<div class="pro-dock__ctrl">' +
         '<button type="button" data-act="prev" aria-label="Previous video">' + ico.prev + '<span>Prev</span></button>' +
         '<button type="button" data-act="next" aria-label="Next video">' + ico.next + '<span>Next</span></button>' +
@@ -419,6 +419,45 @@
       sizeBtn = dock.querySelector('[data-act="size"]');
       sizeLabel();
       phone.addEventListener?.('change', sizeLabel);
+      /* Drag it anywhere; on release it snaps to the nearest corner */
+      const handle = dock.querySelector('.pro-dock__meta');
+      const setCorner = (top, left) => {
+        dock.classList.toggle('pos-top', top); dock.classList.toggle('pos-left', left && !phone.matches);
+        try { localStorage.setItem('afk-dock', (top ? 't' : 'b') + (left ? 'l' : 'r')); } catch (e) {}
+        pad();
+      };
+      try { const c = localStorage.getItem('afk-dock'); if (c) setCorner(c[0] === 't', c[1] === 'l'); } catch (e) {}
+      let drag = null;
+      handle.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || e.target.closest('button')) return;
+        const r = dock.getBoundingClientRect();
+        drag = { x: e.clientX, y: e.clientY, r, moved: false };
+        handle.setPointerCapture(e.pointerId);
+      });
+      handle.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+        if (!drag.moved) { drag.moved = true; dock.classList.add('is-drag'); }
+        const nx = Math.min(Math.max(dx, -drag.r.left + 4), innerWidth - drag.r.right - 4);
+        const ny = Math.min(Math.max(dy, -drag.r.top + 4), innerHeight - drag.r.bottom - 4);
+        dock.style.transform = 'translate(' + (phone.matches ? 0 : nx) + 'px,' + ny + 'px)';
+        drag.nx = nx; drag.ny = ny;
+      });
+      const drop = () => {
+        if (!drag) return;
+        const d = drag; drag = null;
+        if (!d.moved) return;
+        const cx = d.r.left + d.r.width / 2 + (d.nx || 0), cy = d.r.top + d.r.height / 2 + (d.ny || 0);
+        const before = dock.getBoundingClientRect();
+        dock.classList.remove('is-drag'); dock.style.transition = 'none'; dock.style.transform = '';
+        setCorner(cy < innerHeight / 2, cx < innerWidth / 2);
+        const after = dock.getBoundingClientRect();
+        dock.style.transform = 'translate(' + (before.left - after.left) + 'px,' + (before.top - after.top) + 'px)';
+        requestAnimationFrame(() => requestAnimationFrame(() => { dock.style.transition = ''; dock.style.transform = ''; }));
+      };
+      handle.addEventListener('pointerup', drop);
+      handle.addEventListener('pointercancel', drop);
       dock.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
         const act = b.dataset.act;
@@ -428,7 +467,7 @@
         if (act === 'close') close();
       });
     };
-    const pad = () => requestAnimationFrame(() => { document.body.style.paddingBottom = dock && dock.classList.contains('is-open') && phone.matches ? (dock.offsetHeight + 16) + 'px' : ''; });
+    const pad = () => requestAnimationFrame(() => { document.body.style.paddingBottom = dock && dock.classList.contains('is-open') && phone.matches && !dock.classList.contains('pos-top') ? (dock.offsetHeight + 16) + 'px' : ''; });
     const go = i => {
       if (!queue.length) return;
       pos = (i + queue.length) % queue.length;
@@ -505,7 +544,7 @@
       const lb = document.createElement('div');
       lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', title + ' images');
       lb.innerHTML = '<div class="lb-top"><span class="lb-count"><b>01</b> / ' + String(shots.length).padStart(2, '0') + '</span><span class="lb-title"></span><button type="button" class="lb-close" aria-label="Close">CLOSE <span aria-hidden="true">✕</span></button></div>' +
-        '<div class="lb-stage"><img class="lb-img" alt=""><button type="button" class="lb-nav lb-prev" aria-label="Previous image">←</button><button type="button" class="lb-nav lb-next" aria-label="Next image">→</button></div>' +
+        '<div class="lb-stage"><img class="lb-img" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><button type="button" class="lb-nav lb-prev" aria-label="Previous image">←</button><button type="button" class="lb-nav lb-next" aria-label="Next image">→</button></div>' +
         '<div class="lb-bot"><span class="lb-dots">' + shots.map(() => '<i></i>').join('') + '</span></div>';
       document.body.appendChild(lb);
       const img = lb.querySelector('.lb-img'), count = lb.querySelector('.lb-count b'), dots = [...lb.querySelectorAll('.lb-dots i')];

@@ -941,3 +941,22 @@ body .hero .services a{white-space:nowrap}@media (min-width:768px) and (max-widt
 .omni-switch b{font-weight:400}
 .omni-switch:hover{background:var(--pro-paper)!important;color:#080807!important}
 @media (min-width:768px) and (max-width:1023px){.hs-cap{left:auto;right:0;letter-spacing:.1em}}
+/* Tap targets */
+.pp-footer a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.print-open{display:inline-flex!important;align-items:center;min-height:44px}
+.stage-yt{display:inline-flex;align-items:center;min-height:32px}
+@media (max-height:500px) and (orientation:landscape){body .hero .services a{display:inline-block!important;padding:10px 0}}
+
+/* Player: drag anywhere, snaps to the nearest corner */
+.pro-dock__meta{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;position:relative}
+.pro-dock.is-drag{transition:none!important;cursor:grabbing;box-shadow:0 50px 100px -20px #000,0 0 0 1px var(--pro-accent)!important}
+.pro-dock.is-drag .pro-dock__meta{cursor:grabbing}
+.pro-dock.is-drag iframe{pointer-events:none}
+.pro-dock__grip{position:absolute;top:10px;right:12px;width:14px;height:8px;opacity:.45;background:radial-gradient(circle,currentColor 1.1px,transparent 1.4px) 0 0/5px 4px;transition:opacity .25s}
+.pro-dock__meta:hover .pro-dock__grip{opacity:.9}
+.pro-dock__count{padding-right:0}
+.pro-dock.pos-top{top:96px;bottom:auto!important}
+.pro-dock.pos-left{left:clamp(12px,2vw,28px);right:auto}
+.pro-dock.pos-top:not(.is-open){transform:translateY(calc(-100% - 140px))}
+@media (max-width:767px){.pro-dock.pos-top{top:80px!important;bottom:auto!important}}
+.pro-dock__label{padding-right:22px}
