@@ -304,18 +304,11 @@ a:focus-visible,button:focus-visible,.project:focus-visible{outline:2px solid va
 .landing-logo.is-pulse .landing-logo-inner{animation:pro-squash .55s var(--pro-ease)}
 @keyframes pro-ring{0%{opacity:.7;transform:scale(.4)}100%{opacity:0;transform:scale(9)}}
 @keyframes pro-squash{0%{scale:1}30%{scale:1.08 .9}60%{scale:.97 1.04}100%{scale:1}}
-html.pro-js .landing-center>.landing-logo{animation:pro-drop 1.25s cubic-bezier(.2,.9,.25,1) both!important}
-@keyframes pro-drop{
-  0%{opacity:0;transform:translateY(-70vh) rotate(-6deg)}
-  55%{opacity:1;transform:translateY(0) rotate(1.5deg)}
-  70%{transform:translateY(-18px) rotate(-.6deg)}
-  84%{transform:translateY(0) scale(1.03,.97)}
-  92%{transform:translateY(-4px)}
-  100%{transform:none}
-}
+html.pro-js .landing-center>.landing-logo{animation:pro-drop 1s cubic-bezier(.22,.8,.3,1) both!important}
+@keyframes pro-drop{0%{opacity:0;transform:translateY(-70vh)}35%{opacity:1}100%{opacity:1;transform:none}}
 .landing-logo::after{content:"";position:absolute;left:12%;right:12%;bottom:-14px;height:10px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(8px);z-index:-1}
-html.pro-js .landing-logo::after{animation:pro-shadow 1.25s cubic-bezier(.2,.9,.25,1) both}
-@keyframes pro-shadow{0%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.1)}70%{transform:scale(.85)}100%{transform:none}}
+html.pro-js .landing-logo::after{animation:pro-shadow 1s cubic-bezier(.22,.8,.3,1) both}
+@keyframes pro-shadow{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
   html.pro-js .landing-center>.landing-logo,html.pro-js .landing-logo::after,.landing-logo.is-pulse .logo-ring,.landing-logo.is-pulse .landing-logo-inner{animation:none!important}
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
@@ -1002,7 +995,7 @@ html.intro::before{content:"MUSIC PRODUCER & ART DIRECTOR";position:fixed;inset:
 html.intro::after{content:"";position:fixed;left:50%;top:50%;z-index:5001;width:min(420px,72vw);aspect-ratio:869/359;transform:translate(-50%,-50%);background:url(assets/l.webp) 50% 50%/138% auto no-repeat;pointer-events:none;animation:intro-stamp 2.1s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes intro-stamp{
   0%{opacity:0;transform:translate(-50%,-50%) scale(1.35);filter:blur(10px) drop-shadow(-14px 8px 0 #e0453a) drop-shadow(12px -8px 0 #8a1d16)}
-  22%{opacity:1;transform:translate(-50%,-50%) scale(.98);filter:blur(0) drop-shadow(-6px 3px 0 #e0453a) drop-shadow(5px -3px 0 #8a1d16)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0) drop-shadow(-6px 3px 0 #e0453a) drop-shadow(5px -3px 0 #8a1d16)}
   34%{transform:translate(-50%,-50%) scale(1);filter:blur(0) drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16)}
   62%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:none}
   82%,100%{opacity:0;transform:translate(-50%,calc(-50% - 60px)) scale(.92);filter:none}
@@ -1157,10 +1150,10 @@ html.pro-js .ab-hero .ab-role{animation-delay:.2s}
 .ab-logo{position:absolute;right:var(--side);top:50%;width:clamp(300px,34vw,540px);aspect-ratio:869/359;transform:translateY(-50%);background:url(assets/l.webp) 50% 50%/138% auto no-repeat;filter:drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16);transition:filter .5s var(--pro-ease),transform .5s var(--pro-ease)}
 .ab-logo:hover{filter:drop-shadow(-6px 3px 0 #e0453a) drop-shadow(5px -3px 0 #8a1d16)}
 html.pro-js .ab-logo{animation:ab-stamp 1.3s .15s cubic-bezier(.2,.8,.2,1) both}
-@keyframes ab-stamp{0%{opacity:0;transform:translateY(-50%) scale(1.25);filter:blur(10px) drop-shadow(-14px 8px 0 #e0453a) drop-shadow(12px -8px 0 #8a1d16)}55%{opacity:1;transform:translateY(-50%) scale(.98);filter:blur(0) drop-shadow(-5px 3px 0 #e0453a) drop-shadow(4px -2px 0 #8a1d16)}100%{opacity:1;transform:translateY(-50%) scale(1);filter:drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16)}}
+@keyframes ab-stamp{0%{opacity:0;transform:translateY(-50%) scale(1.25);filter:blur(10px) drop-shadow(-14px 8px 0 #e0453a) drop-shadow(12px -8px 0 #8a1d16)}55%{opacity:1;transform:translateY(-50%) scale(1);filter:blur(0) drop-shadow(-5px 3px 0 #e0453a) drop-shadow(4px -2px 0 #8a1d16)}100%{opacity:1;transform:translateY(-50%) scale(1);filter:drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16)}}
 @media (max-width:767px){
   .ab-logo{position:relative;right:auto;top:auto;width:min(78%,340px);margin:30px 0 30px;transform:none}
-  @keyframes ab-stamp-m{0%{opacity:0;transform:scale(1.2);filter:blur(10px) drop-shadow(-10px 6px 0 #e0453a) drop-shadow(9px -6px 0 #8a1d16)}55%{opacity:1;transform:scale(.98);filter:blur(0) drop-shadow(-4px 2px 0 #e0453a) drop-shadow(3px -2px 0 #8a1d16)}100%{opacity:1;transform:none;filter:drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16)}}
+  @keyframes ab-stamp-m{0%{opacity:0;transform:scale(1.2);filter:blur(10px) drop-shadow(-10px 6px 0 #e0453a) drop-shadow(9px -6px 0 #8a1d16)}55%{opacity:1;transform:scale(1);filter:blur(0) drop-shadow(-4px 2px 0 #e0453a) drop-shadow(3px -2px 0 #8a1d16)}100%{opacity:1;transform:none;filter:drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16)}}
   html.pro-js .ab-logo{animation-name:ab-stamp-m}
 }
 @media (min-width:768px) and (max-width:1023px){.ab-logo{width:36vw;top:58%}}
