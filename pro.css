@@ -1149,3 +1149,20 @@ html.pro-js .ab-hero .ab-role{animation-delay:.2s}
 
 
 .about-page .ab-hero{padding-left:var(--side)!important;padding-right:var(--side)!important}@media (min-width:768px){.about-page .ab-hero .hero-stack{right:var(--side)}}
+@media (max-width:767px){
+  .omni-logo-stage .omni-switch{top:6px!important;right:6px!important;bottom:auto!important;left:auto!important;width:32px!important;height:32px!important;min-height:0!important;padding:0!important;justify-content:center;background:rgba(8,8,7,.72)!important;border:1px solid rgba(241,240,233,.35)!important;font-size:14px!important}
+  .omni-logo-stage .omni-switch .omni-next{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+/* About: the logo instead of the records, the lead in Anton */
+.ab-logo{position:absolute;right:var(--side);top:50%;width:clamp(300px,34vw,540px);aspect-ratio:869/359;transform:translateY(-50%);background:url(assets/l.webp) 50% 50%/138% auto no-repeat;filter:drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16);transition:filter .5s var(--pro-ease),transform .5s var(--pro-ease)}
+.ab-logo:hover{filter:drop-shadow(-6px 3px 0 #e0453a) drop-shadow(5px -3px 0 #8a1d16)}
+html.pro-js .ab-logo{animation:ab-stamp 1.3s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ab-stamp{0%{opacity:0;transform:translateY(-50%) scale(1.25);filter:blur(10px) drop-shadow(-14px 8px 0 #e0453a) drop-shadow(12px -8px 0 #8a1d16)}55%{opacity:1;transform:translateY(-50%) scale(.98);filter:blur(0) drop-shadow(-5px 3px 0 #e0453a) drop-shadow(4px -2px 0 #8a1d16)}100%{opacity:1;transform:translateY(-50%) scale(1);filter:drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16)}}
+@media (max-width:767px){
+  .ab-logo{position:relative;right:auto;top:auto;width:min(78%,340px);margin:30px 0 30px;transform:none}
+  @keyframes ab-stamp-m{0%{opacity:0;transform:scale(1.2);filter:blur(10px) drop-shadow(-10px 6px 0 #e0453a) drop-shadow(9px -6px 0 #8a1d16)}55%{opacity:1;transform:scale(.98);filter:blur(0) drop-shadow(-4px 2px 0 #e0453a) drop-shadow(3px -2px 0 #8a1d16)}100%{opacity:1;transform:none;filter:drop-shadow(0 0 0 #e0453a) drop-shadow(0 0 0 #8a1d16)}}
+  html.pro-js .ab-logo{animation-name:ab-stamp-m}
+}
+@media (min-width:768px) and (max-width:1023px){.ab-logo{width:36vw;top:58%}}
+.ab-text p.ab-lead{font:400 clamp(34px,4.4vw,64px)/1 Anton,Impact,sans-serif!important;letter-spacing:.005em!important;text-transform:uppercase}
+@media (max-width:767px){.ab-text p.ab-lead{font-size:36px!important}}
