@@ -1166,3 +1166,12 @@ html.pro-js .ab-logo{animation:ab-stamp 1.3s .15s cubic-bezier(.2,.8,.2,1) both}
 @media (min-width:768px) and (max-width:1023px){.ab-logo{width:36vw;top:58%}}
 .ab-text p.ab-lead{font:400 clamp(34px,4.4vw,64px)/1 Anton,Impact,sans-serif!important;letter-spacing:.005em!important;text-transform:uppercase}
 @media (max-width:767px){.ab-text p.ab-lead{font-size:36px!important}}
+/* About lead: sound is outline (air), sleeve is solid (print) */
+.ab-text p.ab-lead{display:flex;flex-direction:column;gap:0;margin-bottom:1.3em!important;font:400 clamp(58px,8.2vw,124px)/.86 Anton,Impact,sans-serif!important;text-transform:uppercase}
+.ab-lead-k{display:flex;align-items:center;gap:14px;margin-bottom:22px;font:400 12px/1.4 'DM Mono',monospace;letter-spacing:.16em;color:rgba(241,240,233,.7)}
+.ab-lead-k::before{content:"";flex:none;width:40px;height:1px;background:var(--pro-accent)}
+.ab-lead-a{color:transparent;-webkit-text-stroke:1.5px var(--pro-paper);transition:color .5s var(--pro-ease)}
+.ab-lead-b{color:var(--pro-accent)}
+.ab-lead:hover .ab-lead-a{color:var(--pro-paper)}
+@media (max-width:767px){.ab-text p.ab-lead{font-size:clamp(52px,16vw,72px)!important}.ab-lead-k{font-size:11px;margin-bottom:16px}.ab-lead-k::before{width:28px}.ab-lead-a{-webkit-text-stroke:1.2px var(--pro-paper)}}
+.ab-text p.ab-lead{margin-bottom:44px!important}@media (max-width:767px){.ab-text p.ab-lead{margin-bottom:30px!important}.ab-lead-k{letter-spacing:.1em}}
