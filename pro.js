@@ -113,6 +113,32 @@
     addEventListener('pointerdown', skip); addEventListener('keydown', skip);
   }
 
+  /* ---------- VHS: on-screen display while a release plays ---------- */
+  document.querySelectorAll('.stage .stage-screen').forEach(scr => {
+    const st = scr.closest('.stage');
+    const osd = document.createElement('div');
+    osd.className = 'vhs'; osd.setAttribute('aria-hidden', 'true');
+    osd.innerHTML = '<span class="vhs-play">▶ PLAY</span><span class="vhs-sp">SP</span><span class="vhs-time">0:00:00</span><i class="vhs-band"></i>';
+    scr.appendChild(osd);
+    const time = osd.querySelector('.vhs-time');
+    let t0 = 0, iv = 0;
+    const tick = () => { const s = Math.floor((Date.now() - t0) / 1000); time.textContent = Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+    new MutationObserver(() => {
+      const live = st.classList.contains('is-live');
+      if (live && !iv) { t0 = Date.now(); tick(); iv = setInterval(tick, 1000); }
+      else if (live) { t0 = Date.now(); tick(); }
+      if (!live && iv) { clearInterval(iv); iv = 0; }
+    }).observe(st, { attributes: true, attributeFilter: ['class'] });
+  });
+  /* the intro gets the tape treatment too */
+  if (document.documentElement.classList.contains('intro')) {
+    const v = document.createElement('div');
+    v.className = 'vhs-intro'; v.setAttribute('aria-hidden', 'true');
+    v.innerHTML = '<span class="vhs-play">▶ PLAY</span><span class="vhs-sp">SP 0:00:00</span><i class="vhs-band"></i>';
+    document.body.appendChild(v);
+    setTimeout(() => v.remove(), 2300);
+  }
+
   /* ---------- Home: a moving wall of the records behind everything ---------- */
   if (page === 'home') {
     const shell = document.querySelector('.landing-shell');
@@ -151,7 +177,8 @@
   const vinyl = src => {
     const v = document.createElement('span'); v.className = 'vinyl'; v.setAttribute('aria-hidden', 'true');
     v.innerHTML = '<span class="vinyl-disc"></span>';
-    v.firstChild.style.setProperty('--label', 'url("' + src + '")');
+    /* absolute URL: a url() in a custom property resolves against the stylesheet, not the page */
+    v.firstChild.style.setProperty('--label', 'url("' + new URL(src, location.href).href + '")');
     return v;
   };
   if (fine) document.querySelectorAll('.project .project-image').forEach(box => {
