@@ -113,6 +113,14 @@
     addEventListener('pointerdown', skip); addEventListener('keydown', skip);
   }
 
+  /* ---------- Visitor stats (GoatCounter, no cookies): form sends and clicks out ---------- */
+  const track = (path, title) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title: title || path, event: true }); } catch (e) {} };
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="http"]');
+    if (!a) return;
+    try { const u = new URL(a.href); if (u.hostname !== location.hostname) track('out-' + u.hostname.replace(/^www\./, ''), 'Clicked out to ' + u.hostname); } catch (err) {}
+  }, true);
+
   /* ---------- Home: a moving wall of the records behind everything ---------- */
   if (page === 'home') {
     const shell = document.querySelector('.landing-shell');
@@ -277,6 +285,7 @@
         .then(d => {
           if (d && (d.success === true || d.success === 'true')) {
             form.classList.add('is-sent');
+            track('inquiry-sent' + (page === 'art' ? '-design' : '-music'), 'Inquiry sent');
             form.reset();
             if (note) note.textContent = 'Sent. Thank you — I’ll get back to you soon.';
             const done = form.querySelector('.inquiry-done');
