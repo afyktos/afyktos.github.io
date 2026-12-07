@@ -1168,3 +1168,6 @@ html.pro-js .ab-logo{animation:ab-stamp 1.3s .15s cubic-bezier(.2,.8,.2,1) both}
 .ab-lead:hover .ab-lead-a{color:var(--pro-paper)}
 @media (max-width:767px){.ab-text p.ab-lead{font-size:clamp(52px,16vw,72px)!important}.ab-lead-k{font-size:11px;margin-bottom:16px}.ab-lead-k::before{width:28px}.ab-lead-a{-webkit-text-stroke:1.2px var(--pro-paper)}}
 .ab-text p.ab-lead{margin-bottom:44px!important}@media (max-width:767px){.ab-text p.ab-lead{margin-bottom:30px!important}.ab-lead-k{letter-spacing:.1em}}
+.ab-text a.ab-link{color:var(--pro-paper);font-weight:600;text-decoration:none;background:linear-gradient(var(--pro-accent),var(--pro-accent)) 0 100%/100% 1px no-repeat;padding-bottom:1px;transition:color .25s,background-size .35s var(--pro-ease)}
+.ab-text a.ab-link:hover{color:var(--pro-accent);background-size:100% 2px}
+.ab-text a.ab-link:focus-visible{outline:2px solid var(--pro-accent);outline-offset:3px}
