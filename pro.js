@@ -703,4 +703,96 @@
     names.addEventListener('focusout', hide);
     new IntersectionObserver((en, io) => { if (en[0].isIntersecting) { io.disconnect(); names.querySelectorAll('.ab-n').forEach(a => { const i = new Image(); i.decoding = 'async'; i.src = a.dataset.cover; }); } }, { rootMargin: '300px' }).observe(names);
   }
+
+  /* ---------- Press kit: copy a bio ---------- */
+  document.querySelectorAll('.pk-copy[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const el = document.querySelector(btn.dataset.copy); if (!el) return;
+      const text = [...el.querySelectorAll('p')].map(p => p.textContent.trim()).join('\n\n');
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {
+        const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+      }
+      btn.textContent = ok ? 'Copied ✓' : 'Select & copy';
+      btn.classList.toggle('is-done', ok);
+      clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('is-done'); }, 1800);
+    });
+  });
+
+  /* ---------- Projects: browse like a gallery — arrow keys, swipe, directional transition ---------- */
+  if (page === 'project') {
+    const prevA = document.querySelector('.pp-prev'), nextA = document.querySelector('.pp-next');
+    const main = document.querySelector('.project-page');
+    if (prevA && nextA && main) {
+      /* fetch the neighbours ahead of time so the next page is already here */
+      [prevA, nextA].forEach(a => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l); });
+      let going = false;
+      const go = (a, dir) => {
+        if (going) return; going = true;
+        try { sessionStorage.setItem('afk-dir', dir); } catch (err) {}
+        location.href = a.href;
+      };
+      prevA.addEventListener('click', () => { try { sessionStorage.setItem('afk-dir', 'prev'); } catch (err) {} });
+      nextA.addEventListener('click', () => { try { sessionStorage.setItem('afk-dir', 'next'); } catch (err) {} });
+      document.addEventListener('keydown', e => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (document.documentElement.classList.contains('lb-lock')) return;
+        const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(nextA, 'next'); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); go(prevA, 'prev'); }
+      });
+      /* swipe: the page follows your finger, then lets go */
+      const tip = document.createElement('div'); tip.className = 'pp-swipe'; tip.setAttribute('aria-hidden', 'true');
+      tip.innerHTML = '<span class="pp-swipe-l">← ' + (prevA.querySelector('strong') || {}).textContent + '</span><span class="pp-swipe-r">' + (nextA.querySelector('strong') || {}).textContent + ' →</span>';
+      document.body.appendChild(tip);
+      let x0 = 0, y0 = 0, t0 = 0, mode = '', dx = 0;
+      const reset = () => { main.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1), opacity .45s ease'; main.style.transform = ''; main.style.opacity = ''; tip.className = 'pp-swipe'; setTimeout(() => { main.style.transition = ''; }, 460); };
+      main.addEventListener('touchstart', e => {
+        mode = ''; dx = 0;
+        if (e.touches.length !== 1 || document.documentElement.classList.contains('lb-lock')) { mode = 'off'; return; }
+        const p = e.touches[0];
+        if (p.clientX < 24 || p.clientX > innerWidth - 24) { mode = 'off'; return; } /* leave the edges to the browser's back gesture */
+        let n = e.target; while (n && n !== main) { if (n.scrollWidth > n.clientWidth + 2 && getComputedStyle(n).overflowX !== 'visible') { mode = 'off'; return; } n = n.parentElement; }
+        x0 = p.clientX; y0 = p.clientY; t0 = Date.now();
+      }, { passive: true });
+      main.addEventListener('touchmove', e => {
+        if (mode === 'off' || mode === 'y') return;
+        const p = e.touches[0], mx = p.clientX - x0, my = p.clientY - y0;
+        if (!mode) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; mode = Math.abs(mx) > Math.abs(my) * 1.4 ? 'x' : 'y'; if (mode === 'y') return; }
+        dx = mx;
+        const k = Math.sign(dx) * Math.min(Math.abs(dx), innerWidth) ;
+        main.style.transition = 'none';
+        main.style.transform = 'translate3d(' + (k * 0.42).toFixed(1) + 'px,0,0)';
+        main.style.opacity = (1 - Math.min(Math.abs(dx) / innerWidth, 1) * 0.35).toFixed(3);
+        const ready = Math.abs(dx) > Math.min(110, innerWidth * 0.26);
+        tip.className = 'pp-swipe is-on ' + (dx < 0 ? 'to-next' : 'to-prev') + (ready ? ' is-ready' : '');
+      }, { passive: true });
+      const end = () => {
+        if (mode !== 'x') { mode = ''; return; }
+        mode = '';
+        const fast = Math.abs(dx) > 60 && Date.now() - t0 < 260;
+        if (Math.abs(dx) > Math.min(110, innerWidth * 0.26) || fast) {
+          main.style.transition = 'transform .3s cubic-bezier(.4,0,1,1), opacity .3s ease';
+          main.style.transform = 'translate3d(' + (dx < 0 ? -40 : 40) + '%,0,0)'; main.style.opacity = '0';
+          go(dx < 0 ? nextA : prevA, dx < 0 ? 'next' : 'prev');
+          setTimeout(() => { if (going) return; reset(); }, 2500);
+        } else reset();
+      };
+      main.addEventListener('touchend', end, { passive: true });
+      main.addEventListener('touchcancel', () => { if (mode === 'x') reset(); mode = ''; }, { passive: true });
+      addEventListener('pageshow', e => { if (e.persisted) { going = false; reset(); } });
+      /* a small hint, once per visit */
+      const pager = document.querySelector('.pp-pager');
+      if (pager) {
+        const h = document.createElement('p'); h.className = 'pp-hint';
+        h.innerHTML = finePointer ? '<kbd>←</kbd><kbd>→</kbd> keys to browse' : 'Swipe to browse';
+        pager.prepend(h);
+      }
+    }
+  }
+  /* direction of the page transition between projects */
+  const vtDir = () => { try { return sessionStorage.getItem('afk-dir'); } catch (err) { return null; } };
+  addEventListener('pageswap', e => { const d = vtDir(); if (e.viewTransition && d) e.viewTransition.types.add('pp-' + d); });
+  addEventListener('pagereveal', e => { const d = vtDir(); try { sessionStorage.removeItem('afk-dir'); } catch (err) {} if (e.viewTransition && d) e.viewTransition.types.add('pp-' + d); });
 })();
