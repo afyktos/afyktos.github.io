@@ -124,7 +124,7 @@
   /* ---------- Home: a moving wall of the records behind everything ---------- */
   if (page === 'home') {
     const shell = document.querySelector('.landing-shell');
-    const covers = ['music/assets/myrex-cover-480.webp', 'art/assets/rocamerikkka/adeb134ed-480.webp', 'music/assets/digi-front-480.webp', 'art/assets/mantequilla/adeb134ed-480.webp', 'art/assets/blaq-cinema/adeb134ed-480.webp', 'art/assets/locked-door/adeb134ed-480.webp', 'art/assets/introspection/a223bb5ca-480.webp', 'art/assets/gawd-gawd/a91126e40-480.webp', 'art/assets/kingpen/adeb134ed-480.webp', 'music/assets/digi-back-480.webp', 'art/assets/snowbound-fiction/adeb134ed-480.webp', 'art/assets/twilight-zone/adeb134ed-480.webp', 'art/assets/rap-manifesto/adeb134ed-480.webp'];
+    const covers = ['music/assets/myrex-cover-480.webp', 'art/assets/rocamerikkka/adeb134ed-480.webp', 'music/assets/digi-front-480.webp', 'art/assets/mantequilla/adeb134ed-480.webp', 'art/assets/blaq-cinema/adeb134ed-480.webp', 'art/assets/locked-door/adeb134ed-480.webp', 'art/assets/introspection/a223bb5ca-480.webp', 'art/assets/gawd-gawd/a91126e40-480.webp', 'art/assets/kingpen/adeb134ed-480.webp', 'music/assets/digi-back-480.webp', 'art/assets/snowbound-fiction/adeb134ed-480.webp', 'art/assets/twilight-zone/adeb134ed-480.webp', 'art/assets/rap-manifesto/adeb134ed-480.webp', 'art/assets/own-the-summer/cover-480.webp', 'art/assets/silence-killers/cover-480.webp', 'art/assets/o-drakos-dixos-prosopo/cover-480.webp', 'art/assets/ye-ye-ye/cover-480.webp', 'art/assets/xathika-gia-panta/cover-480.webp'];
     const start = () => {
       if (!shell || shell.querySelector('.cover-wall')) return;
       const wall = document.createElement('div');
@@ -133,7 +133,7 @@
       const cell = innerWidth <= 760 ? 132 : 232, rows = Math.min(10, Math.ceil(Math.hypot(innerWidth, innerHeight) * 1.1 / cell) + 1);
       for (let r = 0; r < rows; r++) {
         const row = document.createElement('div'); row.className = 'cw-row';
-        const seq = covers.map((_, k) => covers[(k * (r % 2 ? 5 : 3) + r * 4) % covers.length]);
+        const seq = covers.map((_, k) => covers[(k * (r % 2 ? 5 : 7) + r * 4) % covers.length]);
         row.innerHTML = seq.concat(seq).map(src => '<img src="' + src + '" alt="" width="480" height="480" decoding="async">').join('');
         plane.appendChild(row);
       }
@@ -676,5 +676,31 @@
         else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) close();
       });
     }
+  }
+
+  /* ---------- About: credits index — hover a name, its record shows beside the list ---------- */
+  const names = document.querySelector('.ab-names');
+  const peek = document.querySelector('.ab-peek');
+  if (names && peek && finePointer) {
+    const pimg = peek.querySelector('img'), cap = peek.querySelector('figcaption');
+    let on = null, out = 0;
+    const show = a => {
+      clearTimeout(out);
+      if (on === a) return;
+      if (on) on.classList.remove('is-on');
+      on = a; a.classList.add('is-on');
+      const src = new URL(a.dataset.cover, location.href).href;
+      if (pimg.src !== src) pimg.src = src;
+      peek.classList.toggle('is-wide', a.hasAttribute('data-wide'));
+      const href = a.getAttribute('href');
+      cap.textContent = a.querySelector('span').textContent + ' — ' + (href.includes('/art/') && !href.includes('#') ? 'view project →' : href.includes('#identity') ? 'identity →' : 'listen →');
+      peek.classList.add('is-on'); names.classList.add('is-peeking');
+    };
+    const hide = () => { out = setTimeout(() => { if (on) on.classList.remove('is-on'); on = null; peek.classList.remove('is-on'); names.classList.remove('is-peeking'); }, 120); };
+    names.addEventListener('pointerover', e => { const a = e.target.closest('.ab-n'); if (a) show(a); else hide(); });
+    names.addEventListener('pointerleave', hide);
+    names.addEventListener('focusin', e => { const a = e.target.closest('.ab-n'); if (a) show(a); });
+    names.addEventListener('focusout', hide);
+    new IntersectionObserver((en, io) => { if (en[0].isIntersecting) { io.disconnect(); names.querySelectorAll('.ab-n').forEach(a => { const i = new Image(); i.decoding = 'async'; i.src = a.dataset.cover; }); } }, { rootMargin: '300px' }).observe(names);
   }
 })();
