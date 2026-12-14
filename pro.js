@@ -817,13 +817,19 @@
   const chObj = document.querySelector('.ch-obj');
   if (chObj) {
     const stage = chObj.parentElement, shadow = stage.querySelector('.ch-shadow');
+    const gold = stage.dataset.metal === 'gold';
     const N = innerWidth < 760 ? 16 : 26, depth = innerWidth < 760 ? 14 : 22;
     for (let i = 0; i < N; i++) {
       const l = document.createElement('div');
       const t = i / (N - 1), z = (t - .5) * depth;
       const face = i === 0 || i === N - 1;
       l.className = 'ch-l' + (face ? ' ch-face' : '');
-      if (!face) { const k = Math.sin(t * Math.PI); l.style.background = 'linear-gradient(180deg,rgb(' + Math.round(150 + 70 * k) + ',' + Math.round(154 + 70 * k) + ',' + Math.round(160 + 70 * k) + '),rgb(' + Math.round(40 + 40 * k) + ',' + Math.round(42 + 40 * k) + ',' + Math.round(46 + 40 * k) + ') 55%,rgb(' + Math.round(110 + 50 * k) + ',' + Math.round(96 + 40 * k) + ',' + Math.round(94 + 40 * k) + '))'; }
+      if (!face) {
+        const k = Math.sin(t * Math.PI), c = (r, g, b) => 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ')';
+        l.style.background = gold
+          ? 'linear-gradient(180deg,' + c(196 + 50 * k, 150 + 45 * k, 70 + 30 * k) + ',' + c(70 + 40 * k, 45 + 28 * k, 14 + 10 * k) + ' 55%,' + c(150 + 50 * k, 105 + 35 * k, 40 + 20 * k) + ')'
+          : 'linear-gradient(180deg,' + c(150 + 70 * k, 154 + 70 * k, 160 + 70 * k) + ',' + c(40 + 40 * k, 42 + 40 * k, 46 + 40 * k) + ' 55%,' + c(110 + 50 * k, 96 + 40 * k, 94 + 40 * k) + ')';
+      }
       l.style.transform = 'translateZ(' + z.toFixed(2) + 'px)';
       chObj.appendChild(l);
     }
