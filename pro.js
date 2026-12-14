@@ -690,8 +690,13 @@
       if (on) on.classList.remove('is-on');
       on = a; a.classList.add('is-on');
       const src = new URL(a.dataset.cover, location.href).href;
-      if (pimg.src !== src) pimg.src = src;
-      peek.classList.toggle('is-wide', a.hasAttribute('data-wide'));
+      peek.classList.remove('is-letterbox');
+      if (pimg.src !== src) {
+        pimg.src = src;
+        /* YouTube has no large still for some videos: fall back to the standard one and crop away its bars */
+        if (a.dataset.yt) pimg.onload = () => { if (pimg.naturalWidth <= 120 && pimg.src === src) { pimg.onload = null; pimg.src = 'https://i.ytimg.com/vi/' + a.dataset.yt + '/hqdefault.jpg'; peek.classList.add('is-letterbox'); } };
+        else pimg.onload = null;
+      }
       const href = a.getAttribute('href');
       cap.textContent = a.querySelector('span').textContent + ' — ' + (href.includes('/art/') && !href.includes('#') ? 'view project →' : href.includes('#identity') ? 'identity →' : 'listen →');
       peek.classList.add('is-on'); names.classList.add('is-peeking');
@@ -795,4 +800,16 @@
   const vtDir = () => { try { return sessionStorage.getItem('afk-dir'); } catch (err) { return null; } };
   addEventListener('pageswap', e => { const d = vtDir(); if (e.viewTransition && d) e.viewTransition.types.add('pp-' + d); });
   addEventListener('pagereveal', e => { const d = vtDir(); try { sessionStorage.removeItem('afk-dir'); } catch (err) {} if (e.viewTransition && d) e.viewTransition.types.add('pp-' + d); });
+
+  /* ---------- YouTube stills used as square covers: fall back when the large still is missing ---------- */
+  document.querySelectorAll('img[data-yt]').forEach(img => {
+    const check = () => {
+      if (img.naturalWidth && img.naturalWidth <= 120 && !img.dataset.fb) {
+        img.dataset.fb = '1'; img.src = 'https://i.ytimg.com/vi/' + img.dataset.yt + '/hqdefault.jpg';
+        img.removeAttribute('srcset'); if (img.parentElement) img.parentElement.classList.add('is-letterbox');
+      }
+    };
+    if (img.complete) check(); img.addEventListener('load', check);
+    img.addEventListener('error', () => { if (!img.dataset.fb) { img.dataset.fb = '1'; img.src = 'https://i.ytimg.com/vi/' + img.dataset.yt + '/hqdefault.jpg'; if (img.parentElement) img.parentElement.classList.add('is-letterbox'); } });
+  });
 })();
