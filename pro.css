@@ -393,7 +393,7 @@ html.pro-js .pp-head>*:nth-child(5){animation-delay:.24s}
 .pp-shot.is-wide{grid-column:1/-1}
 .pp-shot img{display:block;width:100%;height:auto;transition:transform 1.2s var(--pro-ease)}
 .pp-shot:hover img{transform:scale(1.02)}
-.pp-pager{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--pro-line);border-bottom:1px solid var(--pro-line);max-width:1600px;margin:0 auto}
+.pp-pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--pro-line);border-bottom:1px solid var(--pro-line);max-width:1600px;margin:0 auto}
 .pp-pager a{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:22px;align-items:center;padding:clamp(22px,3vw,40px) var(--finish-side,24px);transition:background-color .35s}
 .pp-pager a+a{border-left:1px solid var(--pro-line);grid-template-columns:1fr auto;text-align:right}
 .pp-pager a:hover{background:rgba(241,240,233,.03)}
@@ -1191,3 +1191,9 @@ html.pro-js .ab-logo{animation:ab-stamp 1.3s .15s cubic-bezier(.2,.8,.2,1) both}
 @media (max-width:1023px){.ab-faq{grid-template-columns:minmax(0,1fr);gap:22px}}
 @media (max-width:767px){.ab-faq{padding:48px 20px}.ab-q summary{padding:18px 0;font-size:17px}.ab-qa p{padding-right:0;font-size:15px}}
 .ab-text a.ab-link,.ab-qa a{padding:4px 0}
+/* Video cards: a clip of our own (vinyl-only records) */
+.pro-dock__video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .35s ease}
+.pro-dock__video video.is-ready{opacity:1}
+.pc-feat{display:block;margin-top:2px;line-height:1.5!important;color:rgba(241,240,233,.62)!important;letter-spacing:.08em!important}
+@media (max-width:767px){.pc-feat{letter-spacing:.03em!important;line-height:1.45!important}}
+.pp-pager a{min-width:0}.pp-pager strong{overflow-wrap:anywhere;hyphens:auto}

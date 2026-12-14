@@ -534,11 +534,24 @@
       if (!dock) build();
       const box = dock.querySelector('.pro-dock__video');
       /* the cover shows straight away; the video loads once the player has slid in (no stutter) */
-      box.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(item.yt) + '/hqdefault.jpg")';
+      box.style.backgroundImage = item.video ? (item.poster ? 'url("' + item.poster + '")' : '') : 'url("https://i.ytimg.com/vi/' + encodeURIComponent(item.yt) + '/hqdefault.jpg")';
       const wasOpen = dock.classList.contains('is-open');
       clearTimeout(box._t);
       box._t = setTimeout(() => {
-        box.querySelectorAll('iframe').forEach(x => x.remove());
+        box.querySelectorAll('iframe, video').forEach(x => x.remove());
+        if (item.video) {
+          /* a record that only exists on vinyl: our own clip, played in the same player */
+          const v = document.createElement('video');
+          v.src = item.video; v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
+          if (item.poster) v.poster = item.poster;
+          v.setAttribute('aria-label', item.title || 'Video');
+          v.addEventListener('loadeddata', () => v.classList.add('is-ready'));
+          box.appendChild(v);
+          v.play().catch(() => {});
+          /* an upright phone clip: give it room on phones */
+          if (phone.matches && !dock.classList.contains('is-big')) { dock.classList.add('is-big'); sizeLabel(); pad(); }
+          return;
+        }
         const f = document.createElement('iframe');
         f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.yt) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
         f.title = item.title || 'YouTube video';
@@ -570,12 +583,12 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && dock?.classList.contains('is-open')) close(); });
 
     /* Video cards (collaborations + remixes) */
-    const cardQueue = () => [...document.querySelectorAll('.pc-video[data-yt]')].map(v => ({ yt: v.dataset.yt, title: v.dataset.title, label: v.closest('#remixes') ? 'Remixes' : 'Collaborations', el: v }));
+    const cardQueue = () => [...document.querySelectorAll('.pc-video[data-yt], .pc-video[data-video]')].map(v => ({ yt: v.dataset.yt, video: v.dataset.video ? new URL(v.dataset.video, location.href).href : '', poster: v.dataset.poster ? new URL(v.dataset.poster, location.href).href : '', title: v.dataset.title, label: v.closest('#remixes') ? 'Remixes' : 'Collaborations', el: v }));
     const markCards = (p, item) => document.querySelectorAll('.pc-card').forEach(c => c.classList.toggle('is-playing', !!item && c.contains(item.el)));
     addEventListener('click', e => {
       const btn = e.target.closest('.pc-play');
       if (!btn) return;
-      const v = btn.closest('.pc-video[data-yt]');
+      const v = btn.closest('.pc-video[data-yt], .pc-video[data-video]');
       if (!v) return;
       e.preventDefault(); e.stopImmediatePropagation();
       const q = cardQueue();
