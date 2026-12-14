@@ -828,7 +828,7 @@
       chObj.appendChild(l);
     }
     const faces = chObj.querySelectorAll('.ch-face');
-    let ang = -18, vel = reduce ? 0 : 22, base = reduce ? 0 : 22, drag = false, lx = 0, lt = 0, on = false, raf = 0, prev = 0;
+    let ang = reduce ? -16 : -268, vel = reduce ? 0 : 420, base = reduce ? 0 : 16, drag = false, lx = 0, lt = 0, on = false, raf = 0, prev = 0;
     const draw = () => {
       const a = ((ang % 360) + 360) % 360;
       chObj.style.transform = 'rotateX(8deg) rotateY(' + ang.toFixed(2) + 'deg)';
