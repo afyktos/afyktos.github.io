@@ -812,4 +812,48 @@
     if (img.complete) check(); img.addEventListener('load', check);
     img.addEventListener('error', () => { if (!img.dataset.fb) { img.dataset.fb = '1'; img.src = 'https://i.ytimg.com/vi/' + img.dataset.yt + '/hqdefault.jpg'; if (img.parentElement) img.parentElement.classList.add('is-letterbox'); } });
   });
+
+  /* ---------- About: the logo as a spinning chrome object ---------- */
+  const chObj = document.querySelector('.ch-obj');
+  if (chObj) {
+    const stage = chObj.parentElement, shadow = stage.querySelector('.ch-shadow');
+    const N = innerWidth < 760 ? 16 : 26, depth = innerWidth < 760 ? 14 : 22;
+    for (let i = 0; i < N; i++) {
+      const l = document.createElement('div');
+      const t = i / (N - 1), z = (t - .5) * depth;
+      const face = i === 0 || i === N - 1;
+      l.className = 'ch-l' + (face ? ' ch-face' : '');
+      if (!face) { const k = Math.sin(t * Math.PI); l.style.background = 'linear-gradient(180deg,rgb(' + Math.round(150 + 70 * k) + ',' + Math.round(154 + 70 * k) + ',' + Math.round(160 + 70 * k) + '),rgb(' + Math.round(40 + 40 * k) + ',' + Math.round(42 + 40 * k) + ',' + Math.round(46 + 40 * k) + ') 55%,rgb(' + Math.round(110 + 50 * k) + ',' + Math.round(96 + 40 * k) + ',' + Math.round(94 + 40 * k) + '))'; }
+      l.style.transform = 'translateZ(' + z.toFixed(2) + 'px)';
+      chObj.appendChild(l);
+    }
+    const faces = chObj.querySelectorAll('.ch-face');
+    let ang = -18, vel = reduce ? 0 : 22, base = reduce ? 0 : 22, drag = false, lx = 0, lt = 0, on = false, raf = 0, prev = 0;
+    const draw = () => {
+      const a = ((ang % 360) + 360) % 360;
+      chObj.style.transform = 'rotateX(8deg) rotateY(' + ang.toFixed(2) + 'deg)';
+      const sx = (50 - Math.sin(a * Math.PI / 180) * 70).toFixed(1) + '%';
+      faces.forEach(f => f.style.setProperty('--sx', sx));
+      shadow.style.setProperty('--sh', (0.35 + 0.65 * Math.abs(Math.cos(a * Math.PI / 180))).toFixed(3));
+    };
+    const tick = now => {
+      const dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now;
+      if (!drag) { vel += (base - vel) * Math.min(1, dt * 1.6); ang += vel * dt; }
+      draw();
+      raf = on ? requestAnimationFrame(tick) : 0;
+    };
+    new IntersectionObserver(en => { on = en[0].isIntersecting; if (on && !raf) { prev = 0; raf = requestAnimationFrame(tick); } }, { rootMargin: '100px' }).observe(stage);
+    draw();
+    const hint = stage.parentElement.querySelector('.ch-hint'); if (hint && !finePointer) hint.textContent = 'Swipe to spin';
+    window.__chSet = a => { ang = a; base = 0; vel = 0; draw(); };
+    stage.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; lt = performance.now(); vel = 0; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const now = performance.now(), dx = e.clientX - lx; lx = e.clientX;
+      ang += dx * 0.5; vel = dx * 0.5 / Math.max(.008, (now - lt) / 1000); lt = now;
+      if (!raf) draw();
+    });
+    const up = () => { if (!drag) return; drag = false; vel = Math.max(-900, Math.min(900, vel)); };
+    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  }
 })();
