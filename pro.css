@@ -1397,3 +1397,6 @@ a.lk:hover .lk-ico{transform:translateY(-1px) scale(1.06)}
 .pk-links a.lk{display:flex;justify-content:space-between}.pk-links a.lk span{flex:1}
 .ab-names .ab-more span{font-size:11px;transform:none;vertical-align:middle}
 .pk-w-img img,.pp-more-img img,.ab-peek img{color:transparent;font-size:0}
+html.pro-js .ab-hero .ab-hero-actions{animation:pro-fade 1s var(--pro-ease) .28s both}
+.ab-work .pk-btn.ab-press{margin-top:6px}
+@media (max-width:767px){.ab-hero-actions{margin-top:22px}.ab-hero-actions .pk-btn:last-child{flex-basis:calc(50% - 5px)}.ab-work .pk-btn.ab-press{width:100%;justify-content:space-between;line-height:1.4;padding:12px 16px}}
