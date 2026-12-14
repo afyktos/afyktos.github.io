@@ -17,7 +17,7 @@
   }
   // Keep every appended record behind the same editorial boundary.
   const groups = [
-    ['#collaborations .pc-grid', '.pc-card', 'The Twilight Zone', 9, 'collaborations'],
+    ['#collaborations .pc-grid', '.pc-card', null, 9, 'collaborations'],
     ['#remixes .pc-grid', '.pc-card', null, 3, 'remixes']
   ];
   for (const [selector, itemSelector, boundary, fallback, name] of groups) {
